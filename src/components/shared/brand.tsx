@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export function BrandMark({ className }: { className?: string }) {
@@ -15,7 +15,7 @@ export function Brand({ light = false, compact = false, href = "/", className }:
 }) {
   return <Link href={href} aria-label="Zep docx" className={cn("inline-flex w-fit items-center gap-2.5 whitespace-nowrap", className)}>
     <BrandMark />
-    {!compact && <span className={cn("text-[1.15rem] font-bold tracking-[-.05em]", light && "text-white")}>Zep <span className={light ? "text-indigo-200" : "text-primary"}>docx</span></span>}
+    {!compact && <span className={cn("brand-wordmark text-[1.15rem] font-bold tracking-[-.05em]", light && "text-white")}>Zep <span className={light ? "text-indigo-200" : "text-primary"}>docx</span></span>}
   </Link>;
 }
 

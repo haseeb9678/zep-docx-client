@@ -6,6 +6,7 @@ import { useCallback, useSyncExternalStore, type ReactNode } from "react";
 import { Brand, BrandMark } from "@/components/shared/brand";
 import { useReducedMotionPreference } from "@/components/providers/accessibility-provider";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { AuthSteps } from "@/components/shared/auth-steps";
 import { getAuthFlowStepSnapshot, subscribeToPendingAuthOtp } from "@/features/auth/auth-otp-state";
 
 export function AuthShell({
@@ -51,7 +52,7 @@ export function AuthShell({
       description: "Follow a secure, straightforward process to restore access to your account.",
       benefits: [
         { icon: ShieldCheck, label: "Private account recovery" },
-        { icon: KeyRound, label: "Secure, one-time reset links" },
+        { icon: KeyRound, label: "One-time verification codes" },
         { icon: MailCheck, label: "Help when you need it" },
       ],
     },
@@ -114,23 +115,10 @@ export function AuthShell({
                   <ShieldCheck size={14} className="text-primary" /> Secure document workflows
                 </div>
               </aside>
-              <section className="flex min-w-0 items-center justify-center p-5 sm:p-8 lg:justify-start lg:py-6 lg:pl-4 lg:pr-6">
+              <section className="surface-enter flex min-w-0 items-center justify-center p-5 sm:p-8 lg:justify-start lg:py-6 lg:pl-4 lg:pr-6">
                 <div className="w-full max-w-[30rem]">
                   {mode === "signup" && (
-                    <div aria-label="Authentication progress" className="mb-5">
-                      <div className="mb-2 flex items-center justify-between text-xs">
-                        <span aria-current={step === "details" ? "step" : undefined} className={step === "details" ? "font-semibold text-primary" : "text-muted-foreground"}>
-                          1. Account details
-                        </span>
-                        <span aria-current={step === "verify" ? "step" : undefined} className={step === "verify" ? "font-semibold text-primary" : "text-muted-foreground"}>
-                          2. Email code
-                        </span>
-                      </div>
-                      <div aria-hidden="true" className="grid grid-cols-2 gap-2">
-                        <span className="h-1 rounded-full bg-primary" />
-                        <span className={`h-1 rounded-full ${step === "verify" ? "bg-primary" : "bg-muted"}`} />
-                      </div>
-                    </div>
+                    <AuthSteps labels={["Account details", "Email code"]} current={step === "verify" ? 1 : 0} />
                   )}
                   {children}
                 </div>

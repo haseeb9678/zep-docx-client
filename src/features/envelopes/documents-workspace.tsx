@@ -1,7 +1,7 @@
 "use client";
 
 import { format } from "date-fns";
-import { ArrowDownUp, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, FileText, ListFilter, MoreHorizontal, Plus, Search } from "lucide-react";
+import { ArrowDownUp, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, FileText, ListFilter, MoreHorizontal, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
@@ -11,6 +11,8 @@ import { Skeleton } from "@/components/shared/skeleton";
 import { UserAvatar } from "@/components/shared/user-avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useEnvelopeList } from "@/features/envelopes/envelope-hooks";
 import type { EnvelopeListResult } from "@/features/envelopes/envelope-service";
 import { EnvelopeStatusBadge, envelopeStatusLabels } from "@/features/envelopes/envelope-status-badge";
@@ -25,61 +27,71 @@ function parseDay(day: string | null) {
   const parsed = new Date(`${day}T00:00:00Z`);
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day ? parsed : null;
 }
-const selectClass = "h-10 w-full appearance-none rounded-lg border bg-card pl-9 pr-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring";
 
 export function NewDocumentButton() {
   return <Button size="sm" asChild><Link href="/envelopes/new" prefetch={false}><Plus size={17} /> New document</Link></Button>;
 }
 
-export function DocumentRows({ items }: { items: EnvelopeListResult["items"] }) {
+export function DocumentRows({ items, scrollBody = false }: { items: EnvelopeListResult["items"]; scrollBody?: boolean }) {
   const { data: owner } = useCurrentUser();
-  return (
-    <div className="@container overflow-hidden rounded-xl border bg-card">
-      <div aria-hidden="true" className="hidden grid-cols-[minmax(0,1fr)_7.25rem_3rem_7rem_2.25rem] gap-4 border-b bg-muted/45 px-4 py-3 text-xs font-medium text-muted-foreground @min-[620px]:grid @min-[850px]:grid-cols-[minmax(0,1fr)_8rem_4rem_8rem_2.25rem]">
-        <span>Document</span><span>Status</span><span>Owner</span><span>Created</span><span />
-      </div>
-      <ul aria-label="Documents" className="divide-y">
+  const ownerName = owner ? [owner.firstName, owner.lastName].filter(Boolean).join(" ") || owner.email : null;
+
+  return <div className={`document-table-panel @container ${scrollBody ? "document-table-scroll" : ""}`}
+    tabIndex={scrollBody ? 0 : undefined} role={scrollBody ? "region" : undefined} aria-label={scrollBody ? "Documents table scroll area" : undefined}>
+    <table className="document-table" role="table">
+      <caption className="sr-only">Documents and signing status</caption>
+      <thead role="rowgroup"><tr role="row">
+        <th scope="col" role="columnheader">Document</th>
+        <th scope="col" role="columnheader">Status</th>
+        <th scope="col" role="columnheader" className="document-owner">Owner</th>
+        <th scope="col" role="columnheader" className="document-date">Created</th>
+      </tr></thead>
+      <tbody role="rowgroup">
         {items.map((document) => {
-          const href = `/envelopes/${document.id}`;
+          const href = "/envelopes/" + document.id;
           const created = new Date(document.createdAt);
           const recipients = document.recipients.map((recipient) => recipient.name).join(", ");
-          return (
-            <li key={document.id} className="grid grid-cols-[minmax(0,1fr)_auto_2.25rem] items-center gap-x-3 gap-y-2 px-4 py-3.5 hover:bg-muted/35 @min-[620px]:grid-cols-[minmax(0,1fr)_7.25rem_3rem_7rem_2.25rem] @min-[620px]:gap-x-4 @min-[850px]:grid-cols-[minmax(0,1fr)_8rem_4rem_8rem_2.25rem]">
-              <Link href={href} prefetch={false} className="col-span-2 flex min-w-0 items-center gap-3 rounded-sm @min-[620px]:col-span-1">
-                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-accent text-primary"><FileText size={19} aria-hidden="true" /></span>
+          return <tr key={document.id} role="row">
+            <th scope="row" role="rowheader" className="document-title-cell">
+              <Link href={href} prefetch={false} className="group flex min-w-0 items-center gap-3 rounded-md">
+                <span className="document-icon grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary"><FileText size={18} aria-hidden="true" /></span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-semibold">{document.title}</span>
-                  <span className="mt-0.5 block truncate text-xs text-muted-foreground" title={recipients}>{recipients || "No recipients yet"}</span>
+                  <span className="block truncate text-sm font-semibold transition-colors group-hover:text-primary" title={document.title}>{document.title}</span>
+                  <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground" title={recipients}>{recipients || "No recipients yet"}</span>
                 </span>
               </Link>
-              <div className="col-start-1 row-start-2 @min-[620px]:col-start-auto @min-[620px]:row-start-auto"><EnvelopeStatusBadge status={document.status} /></div>
-              <span className="hidden @min-[620px]:block" title={owner ? [owner.firstName, owner.lastName].filter(Boolean).join(" ") : "Document owner"}>
-                <UserAvatar firstName={owner?.firstName} lastName={owner?.lastName} avatarUrl={owner?.avatarUrl} className="size-7" />
-              </span>
-              <time dateTime={document.createdAt} className="col-start-2 row-start-2 whitespace-nowrap text-right text-xs text-muted-foreground @min-[620px]:col-start-auto @min-[620px]:row-start-auto @min-[620px]:text-left">
+            </th>
+            <td role="cell" className="document-status"><EnvelopeStatusBadge status={document.status} /></td>
+            <td role="cell" className="document-owner">
+              <div className="flex min-w-0 items-center gap-2">
+                <UserAvatar firstName={owner?.firstName} lastName={owner?.lastName} avatarUrl={owner?.avatarUrl} className="size-7 shrink-0" />
+                {ownerName && <span className="hidden truncate text-xs text-muted-foreground @min-[760px]:inline" title={ownerName}>{ownerName}</span>}
+              </div>
+            </td>
+            <td role="cell" className="document-date"><div className="flex items-center justify-between gap-2">
+              <time dateTime={document.createdAt} className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
                 {Number.isNaN(created.getTime()) ? "Unknown date" : format(created, "MMM d, yyyy")}
               </time>
-              <div className="col-start-3 row-span-2 row-start-1 @min-[620px]:col-start-auto @min-[620px]:row-span-1 @min-[620px]:row-start-auto">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button size="icon" variant="ghost" className="size-9" aria-label={`Actions for ${document.title}`}><MoreHorizontal size={18} /></Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem asChild><Link href={href} prefetch={false}><ArrowUpRight size={15} /> Open document</Link></DropdownMenuItem>
-                    {document.status === "DRAFT" && <DropdownMenuItem asChild><Link href={href + "/setup"} prefetch={false}>Continue setup</Link></DropdownMenuItem>}
-                    {(document.status === "SENT" || document.status === "IN_PROGRESS") && (
-                      <DropdownMenuItem asChild><Link href={href + "/prepare?view=live"} prefetch={false}>View signing progress</Link></DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </li>
-          );
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button size="icon" variant="ghost" className="size-9 hover:bg-card" aria-label={"Actions for " + document.title}><MoreHorizontal size={18} /></Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem asChild><Link href={href} prefetch={false}><ArrowUpRight size={15} /> Open document</Link></DropdownMenuItem>
+                  {document.status === "DRAFT" && <DropdownMenuItem asChild><Link href={href + "/setup"} prefetch={false}>Continue setup</Link></DropdownMenuItem>}
+                  {(document.status === "SENT" || document.status === "IN_PROGRESS") && (
+                    <DropdownMenuItem asChild><Link href={href + "/prepare?view=live"} prefetch={false}>View signing progress</Link></DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div></td>
+          </tr>;
         })}
-      </ul>
-    </div>
-  );
+      </tbody>
+    </table>
+  </div>;
 }
+
 
 export function DocumentsWorkspace() {
   return <Suspense fallback={<Skeleton className="h-64" />}><DocumentsFromUrl /></Suspense>;
@@ -124,39 +136,46 @@ function DocumentList({ initialSearch, initialStatus, from, through }: { initial
     includeTotal: true,
   });
   const filtered = Boolean(search || status || createdOn || useRange);
+  const clearFilters = () => { setSearch(""); setDebouncedSearch(""); setStatus(""); setCreatedOn(""); setUseRange(false); setSort("NEWEST"); };
 
   return (
-    <>
+    <div className="document-list">
       <PageHeading title="Documents" description="Prepare agreements, track signatures, and access completed PDFs." action={<NewDocumentButton />} />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <label className="relative min-w-[min(100%,240px)] flex-1">
-          <span className="sr-only">Search by document title</span>
-          <Search size={17} className="pointer-events-none absolute left-3 top-3 text-muted-foreground" />
-          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} maxLength={100} placeholder="Search documents" className="h-10 w-full rounded-lg border bg-card pl-9 pr-3 text-sm focus-visible:outline-2 focus-visible:outline-ring sm:max-w-sm" />
-        </label>
-        <label className="relative">
-          <span className="sr-only">Document status</span>
-          <ListFilter size={16} className="pointer-events-none absolute left-3 top-3 text-muted-foreground" />
-          <select value={status} onChange={(event) => setStatus(event.target.value as DocumentStatus)} className={selectClass}>
-            <option value="">All statuses</option>
-            <option value="awaiting">Awaiting signatures</option>
-            {envelopeStatusLabels.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-        <label className="relative">
-          <span className="sr-only">Created on</span>
-          <CalendarDays size={16} className="pointer-events-none absolute left-3 top-3 text-muted-foreground" />
-          <input type="date" value={createdOn} onChange={(event) => { setUseRange(false); setCreatedOn(event.target.value); }} className={selectClass} />
-        </label>
-        <label className="relative">
-          <span className="sr-only">Sort documents by date</span>
-          <ArrowDownUp size={16} className="pointer-events-none absolute left-3 top-3 text-muted-foreground" />
-          <select value={sort} onChange={(event) => setSort(event.target.value as "NEWEST" | "OLDEST")} className={selectClass}>
-            <option value="NEWEST">Newest first</option><option value="OLDEST">Oldest first</option>
-          </select>
-        </label>
-      </div>
-      {useRange && from && through && <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span>Created {from.toISOString().slice(0, 10)} through {through.toISOString().slice(0, 10)} (UTC)</span><Button size="sm" variant="ghost" onClick={() => setUseRange(false)}>Clear date range</Button></div>}
+      <section className="filter-panel mb-4" aria-label="Document filters">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-2 text-sm font-semibold"><ListFilter size={16} className="text-primary" aria-hidden="true" />Filters</p>
+          {(filtered || sort !== "NEWEST") && <Button size="sm" variant="ghost" onClick={clearFilters}><X size={14} /> Clear filters</Button>}
+        </div>
+        <div className="grid gap-3 min-[375px]:grid-cols-2 xl:grid-cols-[minmax(13rem,1fr)_minmax(10rem,.68fr)_minmax(10rem,.68fr)_minmax(10rem,.68fr)]">
+          <label className="filter-field min-[375px]:max-sm:col-span-2">
+            <span>Document title</span>
+            <span className="relative"><Search size={17} aria-hidden="true" className="pointer-events-none absolute top-3.5 left-3 text-muted-foreground" />
+              <Input className="h-11 pl-9 text-sm" type="search" value={search} onChange={(event) => setSearch(event.target.value)} maxLength={100} placeholder="Search documents" />
+            </span>
+          </label>
+          <div className="filter-field">
+            <span id="document-status-filter">Status</span>
+            <Select value={status || "all"} onValueChange={(value) => setStatus(value === "all" ? "" : value as DocumentStatus)}>
+              <SelectTrigger aria-labelledby="document-status-filter"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="all">All statuses</SelectItem><SelectItem value="awaiting">Awaiting signatures</SelectItem>
+                {envelopeStatusLabels.map(({ value, label }) => <SelectItem key={value} value={value}>{label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <label className="filter-field">
+            <span className="flex items-center gap-1.5"><CalendarDays size={13} aria-hidden="true" /> Created on</span>
+            <Input type="date" value={createdOn} onChange={(event) => { setUseRange(false); setCreatedOn(event.target.value); }} className="h-11 min-w-0 text-sm" />
+          </label>
+          <div className="filter-field min-[375px]:max-sm:col-span-2">
+            <span id="document-sort-filter" className="flex items-center gap-1.5"><ArrowDownUp size={13} aria-hidden="true" /> Sort by date</span>
+            <Select value={sort} onValueChange={(value) => setSort(value as typeof sort)}>
+              <SelectTrigger aria-labelledby="document-sort-filter"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="NEWEST">Newest first</SelectItem><SelectItem value="OLDEST">Oldest first</SelectItem></SelectContent>
+            </Select>
+          </div>
+        </div>
+        {useRange && from && through && <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3 text-xs text-muted-foreground"><span>Created {from.toISOString().slice(0, 10)} through {through.toISOString().slice(0, 10)} (UTC)</span><Button size="sm" variant="ghost" onClick={() => setUseRange(false)}>Clear date range</Button></div>}
+      </section>
       {query.isPending ? (
         <div className="space-y-2" role="status" aria-label="Loading documents">{Array.from({ length: 5 }, (_, index) => <Skeleton key={index} className="h-[69px] rounded-xl" />)}</div>
       ) : query.isError ? (
@@ -167,24 +186,24 @@ function DocumentList({ initialSearch, initialStatus, from, through }: { initial
       ) : query.data.items.length === 0 ? (
         <div className="rounded-xl border bg-card p-6">
           <EmptyState icon={FileText} title="No documents found" description={filtered ? "Try a different search or clear your filters." : "Upload a PDF or start from a saved template."}
-            action={filtered ? <Button size="sm" variant="outline" onClick={() => { setSearch(""); setDebouncedSearch(""); setStatus(""); setCreatedOn(""); setUseRange(false); }}>Clear filters</Button> : <NewDocumentButton />} />
+            action={filtered ? undefined : <NewDocumentButton />} />
         </div>
-      ) : <DocumentRows items={query.data.items} />}
+      ) : <DocumentRows key={JSON.stringify([filterKey, cursors.at(-1)])} items={query.data.items} scrollBody />}
       {query.data && (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pr-12">
           <p className="text-xs text-muted-foreground" aria-live="polite">
             {query.data.totalCount === null ? `Page ${cursors.length}` : `${query.data.totalCount} ${query.data.totalCount === 1 ? "document" : "documents"}`}
           </p>
-          <div className="flex items-center gap-2">
+          {(cursors.length > 1 || query.data.pageInfo.hasNextPage) && <nav aria-label="Document pages" className="flex items-center gap-2">
             <Button size="icon" variant="outline" aria-label="Previous page" disabled={cursors.length === 1 || query.isFetching}
               onClick={() => setPaging({ key: filterKey, cursors: cursors.slice(0, -1) })}><ChevronLeft size={17} /></Button>
             <span className="px-2 text-xs font-medium">Page {cursors.length}</span>
             <Button size="icon" variant="outline" aria-label="Next page" disabled={!query.data.pageInfo.hasNextPage || query.isFetching}
               onClick={() => { const cursor = query.data.pageInfo.endCursor; if (cursor) setPaging({ key: filterKey, cursors: [...cursors, cursor] }); }}><ChevronRight size={17} /></Button>
-          </div>
+          </nav>}
         </div>
       )}
-    </>
+    </div>
   );
 }
 

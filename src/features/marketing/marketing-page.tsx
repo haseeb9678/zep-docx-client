@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Braces, FileCheck2, FileStack, Fingerprint, Layers3, LockKeyhole, Send, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Braces, FileCheck2, FileStack, Fingerprint, Layers3, LockKeyhole, ShieldCheck, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/layouts/marketing-shell";
 import { Button } from "@/components/ui/button";
@@ -6,6 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { ProductPreview } from "./product-preview";
 import { MarketingInteractions, WorkspaceCta } from "./marketing-interactions";
 import { ApiShowcase } from "./api-showcase";
+import { MarketingComparison } from "./marketing-comparison";
 
 const capabilities = [
   { icon: Layers3, title: "Place every field with precision", copy: "Add signatures, initials, dates and other fields where they belong on your PDF.", span: "md:col-span-2", illustration: "fields" },
@@ -42,21 +43,16 @@ export function MarketingPage() {
     <MarketingHeader />
     <main id="main-content">
       <section id="product" className="hero-surface">
-        <div className="site-width relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[.9fr_1.1fr] lg:gap-11 lg:py-22">
-          <div className="min-w-0">
-            <p className="hero-label"><span /> Electronic signatures, made clear</p>
-            <h1 className="hero-title">Create, send and sign <span>with confidence.</span></h1>
-            <p className="mt-5 max-w-[31rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">Prepare PDFs, route signatures and track every agreement through completion in one workspace.</p>
-            <div className="mt-7 flex flex-wrap gap-3">
+        <div className="landing-width">
+          <div className="surface-enter mx-auto max-w-3xl px-1 pt-11 text-center sm:pt-16">
+            <h1 className="hero-title">From sent to <span>signed.</span></h1>
+            <p className="mx-auto mt-4 max-w-[32rem] text-base leading-7 text-pretty text-muted-foreground sm:mt-4">Send PDFs for signature, track who’s signed, and download the completed agreement with its audit certificate.</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2.5 max-sm:[&_a]:px-4 sm:mt-7">
               <WorkspaceCta />
-              <Button variant="outline" size="lg" asChild><a href="#demo">Explore demo <ArrowDown size={16} /></a></Button>
-            </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5"><ShieldCheck size={15} className="text-success" /> Protected signing links</span>
-              <span className="flex items-center gap-1.5"><BadgeCheck size={15} className="text-success" /> Downloadable audit evidence</span>
+              <Button variant="outline" size="lg" asChild><a href="#demo">Try the demo <ArrowDown size={16} /></a></Button>
             </div>
           </div>
-          <ProductPreview />
+          <div className="surface-enter hero-preview-entry mt-8 min-w-0 sm:mt-11"><ProductPreview /></div>
         </div>
       </section>
       <section id="features" className="section-pad bg-card">
@@ -76,6 +72,7 @@ export function MarketingPage() {
         </div>
       </section>
       <MarketingInteractions />
+      <MarketingComparison />
       <section id="security" className="section-pad border-y bg-card">
         <div className="site-width">
           <p className="section-label">Security and evidence</p><h2 className="section-title">Know who signed and what they signed.</h2>
@@ -85,12 +82,13 @@ export function MarketingPage() {
           </article>)}</div>
         </div>
       </section>
-      <section id="developers" className="section-pad">
-        <div className="site-width grid min-w-0 items-center gap-7 xl:grid-cols-[.6fr_1.4fr]">
-          <div className="min-w-0"><span className="preview-icon grid size-11 place-items-center rounded-xl"><Braces size={20} /></span>
-            <h2 className="section-title mt-4">Build signing into your product.</h2>
-            <p className="section-copy">Create envelopes, configure recipients and read signing status through the same REST and GraphQL APIs as the workspace.</p>
-            <Button variant="outline" asChild className="mt-4"><Link href="/developers">API documentation <ArrowUpRight size={15} /></Link></Button>
+      <section id="developers" className="developer-section section-pad">
+        <div className="site-width grid min-w-0 items-center gap-8 lg:grid-cols-[minmax(15rem,.7fr)_minmax(0,1.3fr)] xl:gap-12">
+          <div className="min-w-0">
+            <span className="developer-icon grid size-11 place-items-center rounded-xl"><Braces size={22} aria-hidden="true" /></span>
+            <h2 className="section-title mt-4">Build signing into <span>your product.</span></h2>
+            <p className="section-copy">Create an envelope with REST or look up signing progress with GraphQL.</p>
+            <Button variant="outline" asChild className="mt-5"><Link href="/developers">API documentation <ArrowUpRight size={15} /></Link></Button>
           </div><ApiShowcase />
         </div>
       </section>
@@ -100,12 +98,6 @@ export function MarketingPage() {
           <Accordion type="single" collapsible className="divide-y rounded-xl border bg-background">
             {questions.map(([question, answer]) => <AccordionItem key={question} value={question}><AccordionTrigger>{question}</AccordionTrigger><AccordionContent>{answer}</AccordionContent></AccordionItem>)}
           </Accordion>
-        </div>
-      </section>
-      <section className="site-width py-12 sm:py-16">
-        <div className="site-cta flex flex-wrap items-center justify-between gap-5 rounded-2xl px-5 py-8 text-white sm:px-9 sm:py-10">
-          <div><Send size={22} className="mb-3 text-indigo-200" /><h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Send your next agreement.</h2><p className="mt-2 text-sm text-slate-300">Start with a PDF or reuse a template from your workspace.</p></div>
-          <WorkspaceCta />
         </div>
       </section>
     </main>

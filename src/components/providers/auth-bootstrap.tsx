@@ -12,6 +12,7 @@ export function AuthBootstrap() {
     ["/", "/developers", "/accessibility"].includes(pathname) ||
     pathname === "/login" ||
     pathname === "/signup" ||
+    pathname === "/verify-email" ||
     ["/dashboard", "/documents", "/envelopes", "/templates", "/contacts", "/settings"]
       .some((basePath) => pathname === basePath || pathname.startsWith(`${basePath}/`));
   const status = useAuthStore((state) => state.status);

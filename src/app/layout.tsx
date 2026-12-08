@@ -4,6 +4,8 @@ import { GeistMono } from "geist/font/mono";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/providers/app-providers";
 import { siteDescription, siteOrigin } from "@/lib/site-metadata";
+import "@fontsource/poppins/latin-600.css";
+import "@fontsource/poppins/latin-700.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

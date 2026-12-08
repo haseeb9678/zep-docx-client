@@ -14,7 +14,7 @@ const links = [
   ["Awaiting signatures", "/envelopes?status=awaiting"],
   ["Completed documents", "/envelopes?status=COMPLETED"],
   ["Create template", "/templates?create=1"],
-  ["Security and sessions", "/settings#sessions"],
+  ["Active sessions", "/settings/sessions"],
 ];
 
 export function WorkspaceSearch() {

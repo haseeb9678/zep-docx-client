@@ -18,10 +18,10 @@ export function DialogContent({
 }: ComponentProps<typeof DialogPrimitive.Content> & { hideClose?: boolean; overlayClassName?: string }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className={cn("fixed inset-0 z-50 bg-slate-950/45", overlayClassName)} />
+      <DialogPrimitive.Overlay className={cn("dialog-overlay-motion fixed inset-0 z-50 bg-slate-950/45", overlayClassName)} />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 max-h-[88dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border bg-card p-5 shadow-xl outline-none sm:p-6",
+          "dialog-panel-motion fixed left-1/2 top-1/2 z-50 max-h-[88dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl border bg-card p-5 shadow-xl outline-none sm:p-6",
           "focus-visible:ring-2 focus-visible:ring-ring",
           className,
         )}

@@ -15,11 +15,11 @@ const AUTH_USER_FIELDS = `
   user { id email firstName lastName avatarUrl role status }
 `;
 
-const LOGIN = `
-  mutation Login($input: LoginInput!) {
-    login(input: $input) {
-      challengeId
-      emailDeliveryStatus
+const SIGN_IN = `
+  mutation SignIn($input: LoginInput!) {
+    signIn(input: $input) {
+      session { accessToken emailDeliveryStatus ${AUTH_USER_FIELDS} }
+      challenge { challengeId emailDeliveryStatus }
     }
   }
 `;
@@ -44,13 +44,13 @@ const VERIFY_AUTH_OTP = `
 `;
 
 export const authService = {
-  async login(input: LoginFormValues): Promise<AuthChallengePayload> {
-    const result = await graphqlRequest<{ login: AuthChallengePayload }>(LOGIN, {
+  async login(input: LoginFormValues) {
+    const result = await graphqlRequest<{ signIn: { session: AuthPayload | null; challenge: AuthChallengePayload | null } }>(SIGN_IN, {
       variables: { input },
       accessToken: null,
       retryAuthentication: false,
     });
-    return result.login;
+    return result.signIn;
   },
 
   async register(input: SignupFormValues): Promise<AuthChallengePayload> {
@@ -108,6 +108,37 @@ export const authService = {
     return result.forgotPassword;
   },
 
+  async requestPasswordResetCode(email: string) {
+    const data = await graphqlRequest<{ requestPasswordResetCode: string }>(
+      "mutation RequestPasswordResetCode($email: String!) { requestPasswordResetCode(email: $email) }",
+      { variables: { email }, accessToken: null, retryAuthentication: false },
+    );
+    return data.requestPasswordResetCode;
+  },
+
+  async verifyPasswordResetCode(challengeId: string, code: string) {
+    const data = await graphqlRequest<{ verifyPasswordResetCode: string }>(
+      "mutation VerifyPasswordResetCode($challengeId: ID!, $code: String!) { verifyPasswordResetCode(challengeId: $challengeId, code: $code) }",
+      { variables: { challengeId, code }, accessToken: null, retryAuthentication: false },
+    );
+    return data.verifyPasswordResetCode;
+  },
+
+  async requestEmailVerificationCode() {
+    const data = await graphqlRequest<{ requestEmailVerificationCode: string }>(
+      "mutation RequestEmailVerificationCode { requestEmailVerificationCode }",
+    );
+    return data.requestEmailVerificationCode;
+  },
+
+  async verifyEmailCode(challengeId: string, code: string) {
+    const data = await graphqlRequest<{ verifyEmailCode: boolean }>(
+      "mutation VerifyEmailCode($challengeId: ID!, $code: String!) { verifyEmailCode(challengeId: $challengeId, code: $code) }",
+      { variables: { challengeId, code } },
+    );
+    return data.verifyEmailCode;
+  },
+
   async resetPassword(token: string, newPassword: string): Promise<boolean> {
     const result = await graphqlRequest<{ resetPassword: boolean }>(
       `mutation ResetPassword($input: ResetPasswordInput!) {
@@ -141,7 +172,15 @@ export const authService = {
     return result.resendVerificationEmail;
   },
 
-  async changePassword(input: ChangePasswordFormValues): Promise<boolean> {
+  async requestPasswordChangeCode(currentPassword: string) {
+    const result = await graphqlRequest<{ requestPasswordChangeCode: string }>(
+      "mutation RequestPasswordChangeCode($currentPassword: String!) { requestPasswordChangeCode(currentPassword: $currentPassword) }",
+      { variables: { currentPassword } },
+    );
+    return result.requestPasswordChangeCode;
+  },
+
+  async changePassword(input: ChangePasswordFormValues & { challengeId: string; code: string }): Promise<boolean> {
     const result = await graphqlRequest<{ changePassword: boolean }>(
       `mutation ChangePassword($input: ChangePasswordInput!) {
         changePassword(input: $input)
@@ -151,6 +190,8 @@ export const authService = {
           input: {
             currentPassword: input.currentPassword,
             newPassword: input.newPassword,
+            challengeId: input.challengeId,
+            code: input.code,
           },
         },
       },

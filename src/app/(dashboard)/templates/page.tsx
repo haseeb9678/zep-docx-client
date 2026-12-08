@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { templateQueryKeys } from "@/features/templates/template-hooks";
 import type { TemplateSummary } from "@/types/api";
 
@@ -216,19 +217,21 @@ function TemplateList({ initialSearch, createOnOpen }: { initialSearch: string; 
         </Card>
       )}
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <label className="relative min-w-[min(100%,220px)] flex-1 sm:max-w-sm">
-          <span className="sr-only">Search templates</span>
-          <Search size={16} className="pointer-events-none absolute left-3 top-3 text-muted-foreground" />
-          <Input className="pl-9" type="search" value={search} maxLength={100} placeholder="Search templates" onChange={(event) => setSearch(event.target.value)} />
+      <section className="filter-panel mb-4 grid gap-3 sm:grid-cols-[minmax(12rem,22rem)_minmax(10rem,13rem)]" aria-label="Template filters">
+        <label className="filter-field">
+          <span>Template name</span>
+          <span className="relative"><Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-3.5 text-muted-foreground" />
+            <Input className="h-11 pl-9 text-sm" type="search" value={search} maxLength={100} placeholder="Search templates" onChange={(event) => setSearch(event.target.value)} />
+          </span>
         </label>
-        <label>
-          <span className="sr-only">Template status</span>
-          <select className="h-10 rounded-lg border bg-card px-3 text-sm" value={status} onChange={(event) => setStatus(event.target.value as TemplateSummary["status"] | "")}>
-            <option value="">All statuses</option><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option>
-          </select>
-        </label>
-      </div>
+        <div className="filter-field">
+          <span id="template-status-filter">Status</span>
+          <Select value={status || "all"} onValueChange={(value) => setStatus(value === "all" ? "" : value as TemplateSummary["status"])}>
+            <SelectTrigger aria-labelledby="template-status-filter"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="all">All statuses</SelectItem><SelectItem value="DRAFT">Draft</SelectItem><SelectItem value="ACTIVE">Active</SelectItem><SelectItem value="ARCHIVED">Archived</SelectItem></SelectContent>
+          </Select>
+        </div>
+      </section>
       {query.isLoading && (
         <div className="grid gap-4 md:grid-cols-2">
           <Skeleton className="h-32 rounded-2xl" />

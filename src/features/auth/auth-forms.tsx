@@ -2,19 +2,18 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, MailCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FormField } from "@/components/shared/form-field";
+import { AuthSteps } from "@/components/shared/auth-steps";
 import { PasswordField } from "@/components/shared/password-field";
 import { Button } from "@/components/ui/button";
 import { authService } from "@/features/auth/auth-service";
 import { OAuthButtons } from "@/features/auth/oauth-buttons";
-import { useReducedMotionPreference } from "@/components/providers/accessibility-provider";
 import {
   clearPendingAuthOtp,
   getPendingAuthOtpSnapshot,
@@ -38,22 +37,26 @@ import {
 } from "@/features/auth/schemas";
 import type { EmailDeliveryStatus } from "@/types/api";
 import { showErrorToast } from "@/lib/toast-notifications";
-import { GraphQLRequestError } from "@/lib/graphql-client";
+import { getErrorMessage, GraphQLRequestError } from "@/lib/graphql-client";
 import { useAuthStore } from "@/stores/auth-store";
+import { useCurrentUser, userQueryKeys } from "@/features/users/user-hooks";
 
 function AuthHeading({
   eyebrow,
   title,
   description,
+  level = "h1",
 }: {
   eyebrow: string;
   title: string;
   description: string;
+  level?: "h1" | "h2";
 }) {
+  const Heading = level;
   return (
     <div className="mb-5">
       <p className="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-primary">{eyebrow}</p>
-      <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+      <Heading className="text-3xl font-semibold tracking-tight">{title}</Heading>
       <p className="mt-2 text-sm leading-5 text-muted-foreground">{description}</p>
     </div>
   );
@@ -94,8 +97,6 @@ function useAuthOtpChallenge(mode: AuthOtpMode) {
   const [resending, setResending] = useState(false);
   const [resendAvailableAt, setResendAvailableAt] = useState(0);
   const [now, setNow] = useState(0);
-  const newlyStartedChallenge = useRef(false);
-  const restoredChallengeId = useRef<string | null>(null);
 
   useEffect(() => {
     if (!snapshot || storedChallenge) return;
@@ -103,28 +104,7 @@ function useAuthOtpChallenge(mode: AuthOtpMode) {
     toast.warning("The saved verification step was invalid. Please start again.");
   }, [mode, snapshot, storedChallenge]);
 
-  useEffect(() => {
-    if (!challenge || restoredChallengeId.current === challenge.challengeId) return;
-    restoredChallengeId.current = challenge.challengeId;
-    if (newlyStartedChallenge.current) {
-      newlyStartedChallenge.current = false;
-      return;
-    }
 
-    void Promise.resolve().then(async () => {
-      setNow(Date.now());
-      setResending(true);
-      setResendAvailableAt(Date.now() + 60_000);
-      try {
-        const result = await authService.resendAuthOtp(challenge.challengeId);
-        notifyOtpDelivery(result.emailDeliveryStatus);
-      } catch (error) {
-        showErrorToast(error);
-      } finally {
-        setResending(false);
-      }
-    });
-  }, [challenge]);
 
   useEffect(() => {
     if (!resendAvailableAt) return;
@@ -133,7 +113,6 @@ function useAuthOtpChallenge(mode: AuthOtpMode) {
   }, [resendAvailableAt]);
 
   const begin = (next: PendingAuthOtp, status: EmailDeliveryStatus) => {
-    newlyStartedChallenge.current = true;
     setMemoryChallenge(next);
     setDismissedChallengeId(null);
     if (!savePendingAuthOtp(mode, next)) {
@@ -151,7 +130,6 @@ function useAuthOtpChallenge(mode: AuthOtpMode) {
     }
     setMemoryChallenge(null);
     setDismissedChallengeId(currentChallengeId ?? null);
-    newlyStartedChallenge.current = false;
     setResendAvailableAt(0);
   };
 
@@ -189,7 +167,7 @@ function maskEmail(email: string): string {
   return `${visible}${"*".repeat(Math.max(2, name.length - visible.length))}@${domain}`;
 }
 
-function AuthOtpStep({
+export function AuthOtpStep({
   mode,
   challenge,
   resending,
@@ -197,17 +175,19 @@ function AuthOtpStep({
   onResend,
   onStartOver,
   onVerify,
+  inWorkspace = false,
 }: {
-  mode: AuthOtpMode;
+  mode: AuthOtpMode | "recovery" | "email" | "change";
   challenge: PendingAuthOtp;
   resending: boolean;
   resendWaitSeconds: number;
   onResend: () => void;
   onStartOver: () => void;
   onVerify: (code: string) => Promise<void>;
+  inWorkspace?: boolean;
 }) {
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
-  const { control, handleSubmit, setError, clearErrors, formState: { errors, isSubmitting } } = useForm<AuthOtpFormValues>({
+  const { control, handleSubmit, setError, clearErrors, reset, formState: { errors, isSubmitting } } = useForm<AuthOtpFormValues>({
     resolver: zodResolver(authOtpSchema),
     defaultValues: { code: "" },
   });
@@ -221,10 +201,10 @@ function AuthOtpStep({
       await onVerify(code);
     } catch (error) {
       if (error instanceof GraphQLRequestError && error.message === "Invalid or expired verification code") {
+        reset({ code: "" });
         setError("code", { type: "server", message: "That code is incorrect or expired. Check your email and try again." });
-        toast.error("That verification code is incorrect or expired.");
       } else {
-        showErrorToast(error);
+        setError("code", { type: "server", message: getErrorMessage(error) });
       }
     }
   };
@@ -232,9 +212,12 @@ function AuthOtpStep({
   return (
     <div>
       <AuthHeading
-        eyebrow={mode === "signup" ? "Step 2 of 2" : "Email verification"}
+        level={inWorkspace ? "h2" : "h1"}
+        eyebrow={mode === "recovery" ? "Step 2 of 3" : mode === "login" ? "Email verification" : "Step 2 of 2"}
         title="Check your email"
-        description={`Enter the 6-digit code sent to ${maskEmail(challenge.email)}. It expires soon, and can only be used once.`}
+        description={mode === "recovery"
+          ? `If that address is eligible for a password reset, check ${maskEmail(challenge.email)} for a six-digit code.`
+          : `Enter the six-digit code for ${maskEmail(challenge.email)}. The code expires and can only be used once.`}
       />
       <form className="space-y-5" onSubmit={handleSubmit(submit)} noValidate>
         <div className="space-y-2">
@@ -322,8 +305,8 @@ function AuthOtpStep({
           {resending ? <LoaderCircle className="animate-spin" size={15} /> : null}
           {resending ? "Sending code…" : resendWaitSeconds > 0 ? `Resend in ${resendWaitSeconds}s` : "Resend code"}
         </Button>
-        <button type="button" className="font-medium text-primary hover:underline" onClick={onStartOver}>
-          {mode === "signup" ? "Change account details" : "Use a different account"}
+        <button type="button" className="font-medium text-primary hover:underline disabled:opacity-60" disabled={resending || isSubmitting} onClick={onStartOver}>
+          {mode === "signup" ? "Change account details" : mode === "change" ? "Edit password details" : mode === "login" ? "Use a different account" : "Start over"}
         </button>
       </div>
     </div>
@@ -331,8 +314,6 @@ function AuthOtpStep({
 }
 
 export function LoginForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
   const otp = useAuthOtpChallenge("login");
   const setAccessToken = useAuthStore((state) => state.setAccessToken);
   const queryClient = useQueryClient();
@@ -341,10 +322,19 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
+  const finishSignIn = async (accessToken: string) => {
+    otp.clear();
+    setAccessToken(accessToken);
+    await queryClient.invalidateQueries();
+    toast.success("Welcome back.");
+  };
+
   const onSubmit = async (input: LoginFormValues) => {
     try {
-      const challenge = await authService.login(input);
-      otp.begin({ challengeId: challenge.challengeId, email: input.email }, challenge.emailDeliveryStatus);
+      const { session, challenge } = await authService.login(input);
+      if (session) await finishSignIn(session.accessToken);
+      else if (challenge) otp.begin({ challengeId: challenge.challengeId, email: input.email }, challenge.emailDeliveryStatus);
+      else throw new Error("Could not start sign-in. Try again.");
     } catch (error) {
       showErrorToast(error);
     }
@@ -352,14 +342,8 @@ export function LoginForm() {
 
   const verify = async (code: string) => {
     if (!otp.challenge) return;
-    const payload = await authService.verifyAuthOtp(otp.challenge.challengeId, code);
-    otp.clear();
-    setAccessToken(payload.accessToken);
-    await queryClient.invalidateQueries();
-    toast.success("Welcome back.");
-    const next = searchParams.get("next");
-    const safeNext = next?.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-    router.replace(safeNext);
+    const { accessToken } = await authService.verifyAuthOtp(otp.challenge.challengeId, code);
+    await finishSignIn(accessToken);
   };
 
   if (otp.showOtpStep && otp.challenge) {
@@ -381,7 +365,7 @@ export function LoginForm() {
       <AuthHeading
         eyebrow="Sign in"
         title="Welcome back"
-        description="For email and password sign-ins, we’ll send a one-time code before opening your workspace."
+        description="Sign in to your workspace. If your email still needs verification, we’ll send you a one-time code."
       />
       <OAuthButtons />
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -528,81 +512,98 @@ export function SignupForm() {
   );
 }
 
-export function ForgotPasswordForm() {
-  const [submitted, setSubmitted] = useState(false);
-  const reduceMotion = useReducedMotionPreference();
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ForgotPasswordFormValues>({
-    resolver: zodResolver(forgotPasswordSchema),
-    defaultValues: { email: "" },
-  });
+export function useAccountCode(request: (email: string) => Promise<string>) {
+  const [challenge, setChallenge] = useState<PendingAuthOtp | null>(null);
+  const [pending, setPending] = useState(false);
+  const [availableAt, setAvailableAt] = useState(0);
+  const [remaining, setRemaining] = useState(0);
+  const [error, setError] = useState("");
+  const [lastRequestedEmail, setLastRequestedEmail] = useState("");
+  useEffect(() => {
+    if (!availableAt) return;
+    const tick = () => setRemaining(Math.max(0, Math.ceil((availableAt - Date.now()) / 1000)));
+    const timer = window.setInterval(tick, 500);
+    return () => window.clearInterval(timer);
+  }, [availableAt]);
 
-  const onSubmit = async ({ email }: ForgotPasswordFormValues) => {
+  const send = async (email: string) => {
+    if (pending) return;
+    const normalizedEmail = email.trim().toLowerCase();
+    if (remaining > 0 && lastRequestedEmail === normalizedEmail) {
+      setError(`Wait ${remaining} seconds before requesting another code.`);
+      return;
+    }
+    setPending(true);
+    setError("");
     try {
-      await authService.forgotPassword(email);
-      setSubmitted(true);
+      const challengeId = await request(normalizedEmail);
+      setChallenge({ email: normalizedEmail, challengeId });
+      setLastRequestedEmail(normalizedEmail);
+      setAvailableAt(Date.now() + 60_000);
+      setRemaining(60);
     } catch (error) {
-      showErrorToast(error);
+      setError(getErrorMessage(error));
+    } finally {
+      setPending(false);
     }
   };
 
-  return (
-    <div>
-      <AuthHeading
-        eyebrow="Password recovery"
-        title="Reset your password"
-        description="Enter the email address on your account. If it exists, the server will request reset instructions."
-      />
-      <AnimatePresence mode="wait">
-        {submitted ? (
-          <motion.div
-            key="sent"
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
-            transition={{ duration: reduceMotion ? 0 : 0.2 }}
-            className="rounded-2xl border border-success/20 bg-success/5 p-5"
-          >
-            <MailCheck className="mb-3 text-success" size={24} />
-            <h2 className="font-semibold">Check your inbox</h2>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              If an account exists for that email, reset instructions have been requested.
-            </p>
-          </motion.div>
-        ) : (
-          <motion.form
-            key="form"
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
-            transition={{ duration: reduceMotion ? 0 : 0.2 }}
-            className="space-y-5"
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-          >
-            <FormField
-              id="recoveryEmail"
-              label="Email address"
-              type="email"
-              autoComplete="email"
-              placeholder="you@company.com"
-              error={errors.email?.message}
-              {...register("email")}
-            />
-            <SubmitButton pending={isSubmitting}>Request reset link</SubmitButton>
-          </motion.form>
-        )}
-      </AnimatePresence>
-      <Link href="/login" className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
-        <ArrowLeft size={15} /> Back to sign in
-      </Link>
+  return { challenge, pending, remaining, send, error, clear: () => { setError(""); setChallenge(null); } };
+}
+
+export function ForgotPasswordForm({ accountEmail }: { accountEmail?: string }) {
+  const flow = useAccountCode(authService.requestPasswordResetCode);
+  const challenge = flow.challenge;
+  const [token, setToken] = useState<string | null>(null);
+  const [complete, setComplete] = useState(false);
+  const headingLevel = accountEmail ? "h2" : "h1";
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ForgotPasswordFormValues>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: { email: accountEmail ?? "" },
+  });
+
+  return <div>
+    <AuthSteps labels={["Email address", "Email code", "New password"]} current={complete ? 3 : token ? 2 : challenge ? 1 : 0} />
+    <div key={complete ? "complete" : token ? "password" : challenge ? "code" : "email"} className="surface-enter">
+      {complete ? <PasswordUpdated headingLevel={headingLevel} /> : token ? <PasswordResetFields token={token} headingLevel={headingLevel} onComplete={() => { setToken(null); flow.clear(); setComplete(true); }} /> : challenge ? (
+        <AuthOtpStep key={challenge.challengeId} mode="recovery" inWorkspace={Boolean(accountEmail)} challenge={challenge}
+          resending={flow.pending} resendWaitSeconds={flow.remaining}
+          onStartOver={flow.clear} onResend={() => void flow.send(challenge.email)}
+          onVerify={async (code) => {
+            setToken(await authService.verifyPasswordResetCode(challenge.challengeId, code));
+          }} />
+      ) : <>
+        <AuthHeading level={headingLevel} eyebrow="Step 1 of 3" title="Reset your password" description={accountEmail ? "Request a six-digit code for the email on your account." : "Enter your account email to request a six-digit reset code."} />
+        <form className="space-y-5" onSubmit={handleSubmit(({ email }) => flow.send(email))} noValidate>
+          <FormField id="recoveryEmail" label="Email address" type="email" autoComplete="email" placeholder="you@company.com" readOnly={Boolean(accountEmail)} error={errors.email?.message} {...register("email")} />
+          <SubmitButton pending={isSubmitting}>Request reset code</SubmitButton>
+        </form>
+      </>}
     </div>
-  );
+    {flow.error && <p role="alert" className="mt-4 rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">{flow.error}</p>}
+    {token && <Button className="mt-3" variant="ghost" type="button" onClick={() => { setToken(null); flow.clear(); }}>Request a new code</Button>}
+    {!complete && <Link href={accountEmail ? "/settings/security" : "/login"} className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+      <ArrowLeft size={15} />{accountEmail ? "Back to Password settings" : "Back to sign in"}
+    </Link>}
+  </div>;
+}
+
+export function PasswordUpdated({ headingLevel }: { headingLevel: "h1" | "h2" }) {
+  return <div role="status">
+    <span className="mb-4 grid size-11 place-items-center rounded-xl bg-success/10 text-success"><CheckCircle2 size={23} aria-hidden="true" /></span>
+    <AuthHeading level={headingLevel} eyebrow="Password security" title="Password updated" description="Sign in again with your new password. Your previous sessions have ended." />
+    <Button size="lg" className="w-full" onClick={() => window.location.replace("/login")}>Sign in <ArrowRight size={17} aria-hidden="true" /></Button>
+  </div>;
 }
 
 export function ResetPasswordForm() {
+  const token = useSearchParams().get("token");
+  return <PasswordResetFields token={token} />;
+}
+
+function PasswordResetFields({ token, onComplete, headingLevel }: { token: string | null; onComplete?: () => void; headingLevel?: "h1" | "h2" }) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const token = searchParams.get("token");
+
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { newPassword: "", confirmPassword: "" },
@@ -612,6 +613,10 @@ export function ResetPasswordForm() {
     if (!token) return;
     try {
       await authService.resetPassword(token, newPassword);
+      if (onComplete) {
+        onComplete();
+        return;
+      }
       toast.success("Password updated. Sign in with your new password.");
       router.replace("/login");
     } catch (error) {
@@ -622,9 +627,10 @@ export function ResetPasswordForm() {
   return (
     <div>
       <AuthHeading
-        eyebrow="Password recovery"
+        level={headingLevel}
+        eyebrow={onComplete ? "Step 3 of 3" : "Password recovery"}
         title="Choose a new password"
-        description="The link is single-use and expires after the configured reset window."
+        description={onComplete ? "Email code verified. Choose a new password between 15 and 128 characters." : "The reset link can be used once."}
       />
       {!token ? (
         <div className="rounded-xl border border-warning/25 bg-warning/5 p-4 text-sm text-warning">
@@ -651,16 +657,64 @@ export function ResetPasswordForm() {
           <SubmitButton pending={isSubmitting}>Update password</SubmitButton>
         </form>
       )}
-      <Link href="/login" className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+      {!onComplete && <Link href="/login" className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
         <ArrowLeft size={15} /> Back to sign in
-      </Link>
+      </Link>}
     </div>
   );
 }
 
 export function VerifyEmailForm() {
-  const searchParams = useSearchParams();
-  const token = searchParams.get("token");
+  const token = useSearchParams().get("token");
+  return token ? <LegacyVerifyEmailForm token={token} /> : <AccountEmailVerification />;
+}
+
+function AccountEmailVerification() {
+  const status = useAuthStore((state) => state.status);
+  const userQuery = useCurrentUser();
+  const queryClient = useQueryClient();
+  const flow = useAccountCode(authService.requestEmailVerificationCode);
+  const [verified, setVerified] = useState(false);
+  const user = userQuery.data;
+  if (status === "initializing" || (status === "authenticated" && userQuery.isPending)) {
+    return <p role="status" className="text-sm text-muted-foreground">Checking your account…</p>;
+  }
+  if (status !== "authenticated") {
+    return <div>
+      <AuthHeading eyebrow="Email verification" title="Sign in to verify your email" description="Open email verification from your account to request a new code." />
+      <Button asChild><Link href="/login">Sign in</Link></Button>
+    </div>;
+  }
+  if (!user) {
+    return <div><p role="alert" className="text-sm text-destructive">Could not load your account.</p>
+      <Button className="mt-3" variant="outline" onClick={() => void userQuery.refetch()}>Try again</Button>
+    </div>;
+  }
+  if (verified || user.emailVerifiedAt) {
+    return <div>
+      <AuthHeading eyebrow="Email verification" title="Your email is verified" description="You can continue to your account settings." />
+      <Button asChild><Link href="/settings/profile">Back to profile</Link></Button>
+    </div>;
+  }
+  const challenge = flow.challenge;
+  return <div>
+    <AuthSteps labels={["Request code", "Verify email"]} current={challenge ? 1 : 0} />
+    {challenge ? <AuthOtpStep key={challenge.challengeId} mode="email" challenge={challenge}
+      resending={flow.pending} resendWaitSeconds={flow.remaining} onStartOver={flow.clear}
+      onResend={() => void flow.send(user.email)} onVerify={async (code) => {
+        await authService.verifyEmailCode(challenge.challengeId, code);
+        setVerified(true);
+        await queryClient.invalidateQueries({ queryKey: userQueryKeys.profile });
+      }} /> : <>
+      <AuthHeading eyebrow="Step 1 of 2" title="Verify your email" description={"Request a six-digit verification code for " + maskEmail(user.email) + "."} />
+      <Button onClick={() => void flow.send(user.email)} disabled={flow.pending}>{flow.pending ? "Requesting…" : "Request verification code"}</Button>
+    </>}
+    {flow.error && <p role="alert" className="mt-4 text-sm text-destructive">{flow.error}</p>}
+  </div>;
+}
+
+function LegacyVerifyEmailForm({ token }: { token: string }) {
+
   const [verified, setVerified] = useState(false);
   const [pending, setPending] = useState(false);
 

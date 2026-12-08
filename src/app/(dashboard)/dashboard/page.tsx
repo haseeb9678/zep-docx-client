@@ -1,15 +1,15 @@
 ﻿"use client";
 
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import dynamic from "next/dynamic";
-import { ArrowRight, ArrowUpRight, FileCheck2, FileStack, FileText, MailCheck, Send, Shapes } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarDays, FileCheck2, FileStack, FileText, MailCheck, Send, Shapes } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { toast } from "sonner";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/shared/skeleton";
 import { Button } from "@/components/ui/button";
-import { authService } from "@/features/auth/auth-service";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DocumentRows, NewDocumentButton } from "@/features/envelopes/documents-workspace";
 import { envelopeQueryKeys, useEnvelopeList } from "@/features/envelopes/envelope-hooks";
 import { getOverview, type OverviewRange } from "@/features/envelopes/dashboard-service";
@@ -17,7 +17,6 @@ import { envelopeStatusLabels } from "@/features/envelopes/envelope-status-badge
 import { useTemplateList } from "@/features/templates/template-hooks";
 import { useCurrentUser } from "@/features/users/user-hooks";
 import { useConnectivityStore } from "@/stores/connectivity-store";
-import { showErrorToast } from "@/lib/toast-notifications";
 import type { EnvelopeStatus } from "@/types/api";
 
 const ActivityChart = dynamic(() => import("@/features/envelopes/dashboard-charts"), {
@@ -59,11 +58,6 @@ export default function DashboardPage() {
     refetchOnWindowFocus: true, refetchOnReconnect: true,
   });
   const templates = useTemplateList({ first: 4 });
-  const resend = useMutation({
-    mutationFn: authService.resendVerificationEmail,
-    onSuccess: () => toast.success("Verification email requested."),
-    onError: showErrorToast,
-  });
   const metrics = overview.data;
   const counts = new Map(metrics?.statuses.map(({ status, count }) => [status, count]));
   const href = (status?: EnvelopeStatus) => "/envelopes?" + new URLSearchParams({ from: range.from, through: range.through, ...(status && { status }) });
@@ -85,26 +79,30 @@ export default function DashboardPage() {
     </section>
     {user && !user.emailVerifiedAt && <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/25 bg-warning/5 p-3">
       <p className="flex min-w-0 items-center gap-2 break-all text-sm"><MailCheck size={17} className="shrink-0 text-warning" /> Verify {user.email}</p>
-      <Button size="sm" variant="outline" disabled={resend.isPending || !online} onClick={() => resend.mutate()}>{resend.isPending ? "Requesting…" : "Request verification email"}</Button>
+      <Button size="sm" variant="outline" asChild><Link href="/verify-email">Verify email</Link></Button>
     </section>}
     <section aria-label="Envelope metrics">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div><h2 className="text-lg font-semibold tracking-tight">Envelope activity</h2><p className="text-xs text-muted-foreground">By envelope creation date · UTC</p></div>
-        <label className="flex items-center gap-2 text-xs font-medium"><span>Period</span>
-          <select className="h-9 max-w-full rounded-lg border bg-card px-2 text-sm" value={preset} onChange={(event) => {
-            const value = event.target.value; setPreset(value); if (value !== "custom") setRange(presetRange(value));
-          }}>
-            <option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="year">This year</option><option value="custom">Custom range</option>
-          </select>
-        </label>
+        <Select value={preset} onValueChange={(value) => {
+          setPreset(value);
+          if (value === "custom") setCustom(range);
+          else setRange(presetRange(value));
+        }}>
+          <SelectTrigger aria-label="Period" className="w-48 justify-start"><CalendarDays size={16} className="shrink-0 text-primary" aria-hidden="true" /><span className="flex-1 text-left"><SelectValue /></span></SelectTrigger>
+          <SelectContent><SelectItem value="7">Last 7 days</SelectItem><SelectItem value="30">Last 30 days</SelectItem><SelectItem value="90">Last 90 days</SelectItem><SelectItem value="year">This year</SelectItem><SelectItem value="custom">Custom range</SelectItem></SelectContent>
+        </Select>
       </div>
-      {preset === "custom" && <form className="mb-3 flex flex-wrap items-end gap-2 rounded-lg border bg-card p-3" onSubmit={(event) => {
+      {preset === "custom" && <form className="filter-panel surface-enter mb-3" aria-label="Custom date range" onSubmit={(event) => {
         event.preventDefault(); if (customValid) setRange(custom);
       }}>
-        {(["from", "through"] as const).map((key) => <label key={key} className="grid min-w-0 gap-1 text-xs font-semibold">{key === "from" ? "From" : "Through"}
-          <input type="date" required className="h-9 max-w-full rounded-lg border bg-card px-2 text-sm" value={custom[key]} onChange={(event) => setCustom({ ...custom, [key]: event.target.value })} /></label>)}
-        <Button size="sm" type="submit" disabled={!customValid}>Apply range</Button>
-        {!customValid && <p className="w-full text-xs text-muted-foreground">Choose a date range of up to 366 days.</p>}
+        <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><CalendarDays size={16} className="text-primary" aria-hidden="true" />Custom date range</p>
+        <div className="grid items-end gap-3 sm:grid-cols-[minmax(8rem,12rem)_minmax(8rem,12rem)_auto] sm:justify-start">
+          {(["from", "through"] as const).map((key) => <label key={key} className="filter-field">{key === "from" ? "From" : "Through"}
+            <Input type="date" required className="h-11 min-w-0 text-sm" value={custom[key]} onChange={(event) => setCustom({ ...custom, [key]: event.target.value })} /></label>)}
+          <Button className="gradient-action h-11" type="submit" disabled={!customValid}>Apply range</Button>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">{customValid ? "Both dates are included. Dates use UTC." : "Choose a date range of up to 366 days."}</p>
       </form>}
       {overview.isError ? <div role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card p-4 text-sm">
         <span>Could not load envelope metrics.</span><Button size="sm" variant="outline" onClick={() => void overview.refetch()}>Retry</Button>
