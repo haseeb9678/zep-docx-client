@@ -6,9 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useStore } from "zustand";
 import {
   ArrowDownToLine, ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp, Eye,
-  FileSignature, Minus, Plus, ShieldCheck,
+  Minus, Plus, ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandMark } from "@/components/shared/brand";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/shared/skeleton";
 import { CircularProgress, LinearProgress } from "@/components/shared/progress-indicators";
@@ -55,14 +56,14 @@ function sessionProblem(error: unknown) {
 
 function SigningBrand() {
   return <div className="flex shrink-0 items-center gap-2 text-sm font-semibold">
-    <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><FileSignature size={17} aria-hidden="true" /></span>
-    <span>Zep Docx</span>
+    <BrandMark className="size-8" />
+    <span>Zep <span className="text-primary">docx</span></span>
   </div>;
 }
 
 function SigningMessage({ title, description, children }: { title: string; description: string; children?: React.ReactNode }) {
   return <main id="main-content" className="grid min-h-dvh place-items-center bg-muted px-4 py-12">
-    <section className="w-full max-w-md rounded-2xl border bg-card p-6 sm:p-8">
+    <section className="w-full max-w-md rounded-3xl border bg-card p-6 shadow-lg shadow-primary/5 sm:p-8">
       <SigningBrand />
       <h1 className="mt-5 text-2xl font-semibold tracking-tight">{title}</h1>
       <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
@@ -466,7 +467,7 @@ function SigningWorkspace({ context: initialContext, fields: unorderedFields }: 
 
   return (
     <main id="main-content" className="min-h-dvh bg-muted pb-24 lg:pb-0">
-      <header className="sticky top-0 z-30 border-b bg-card">
+      <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
           <SigningBrand />
           <div className="order-3 min-w-0 basis-full sm:order-none sm:flex-1 sm:basis-auto">

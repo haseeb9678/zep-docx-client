@@ -1,33 +1,27 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import type { ReactNode } from "react";
 import { AppProviders } from "@/components/providers/app-providers";
-import { clientEnv } from "@/lib/env";
+import { siteDescription, siteOrigin } from "@/lib/site-metadata";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
+  metadataBase: siteOrigin ? new URL(siteOrigin) : undefined,
   title: {
-    default: `${clientEnv.appName} | Electronic signatures`,
-    template: `%s | ${clientEnv.appName}`,
+    default: "Zep docx | Electronic signatures",
+    template: "%s | Zep docx",
   },
-  description:
-    "A development preview of the Zep Docx electronic signature experience.",
+  description: siteDescription,
+  icons: { icon: "/icon.svg" },
+  openGraph: { siteName: "Zep docx", type: "website", title: "Zep docx | Electronic signatures", description: siteDescription },
+  twitter: { card: "summary", title: "Zep docx | Electronic signatures", description: siteDescription },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <body className={`${GeistSans.variable} ${GeistMono.variable} min-h-screen antialiased`}>
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

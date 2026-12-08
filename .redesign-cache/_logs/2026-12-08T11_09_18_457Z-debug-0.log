@@ -1,0 +1,77 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.17.0
+2 info using node@v24.19.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:D:\Code-Teck\Projects\Zep-Dot\dev-client\.npmrc
+5 silly config load:file:C:\Users\hasee\.npmrc
+6 silly config load:file:C:\Users\hasee\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install @radix-ui/react-tabs @radix-ui/react-accordion @radix-ui/react-navigation-menu recharts
+8 verbose argv "install" "@radix-ui/react-tabs" "@radix-ui/react-accordion" "@radix-ui/react-navigation-menu" "recharts" "--cache" "./.redesign-cache" "--no-audit" "--no-fund"
+9 verbose logfile logs-max:10 dir:D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\_logs\2026-12-08T11_09_18_457Z-
+10 verbose logfile D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\_logs\2026-12-08T11_09_18_457Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 http fetch GET https://registry.npmjs.org/npm attempt 1 failed with EACCES
+14 silly idealTree buildDeps
+15 silly fetch manifest @radix-ui/react-tabs@*
+16 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-tabs cache-miss
+17 http fetch GET https://registry.npmjs.org/@radix-ui%2freact-tabs attempt 1 failed with EACCES
+18 http fetch GET https://registry.npmjs.org/npm attempt 2 failed with EACCES
+19 http fetch GET https://registry.npmjs.org/@radix-ui%2freact-tabs attempt 2 failed with EACCES
+20 http fetch GET https://registry.npmjs.org/npm attempt 3 failed with EACCES
+21 http fetch GET https://registry.npmjs.org/@radix-ui%2freact-tabs attempt 3 failed with EACCES
+22 silly fetch manifest @radix-ui/react-accordion@*
+23 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-accordion cache-miss
+24 http fetch GET https://registry.npmjs.org/@radix-ui%2freact-accordion attempt 1 failed with EACCES
+25 http fetch GET https://registry.npmjs.org/@radix-ui%2freact-accordion attempt 2 failed with EACCES
+26 http fetch GET https://registry.npmjs.org/@radix-ui%2freact-accordion attempt 3 failed with EACCES
+27 silly fetch manifest @radix-ui/react-navigation-menu@*
+28 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-navigation-menu cache-miss
+29 http fetch GET https://registry.npmjs.org/@radix-ui%2freact-navigation-menu attempt 1 failed with EACCES
+30 http fetch GET https://registry.npmjs.org/@radix-ui%2freact-navigation-menu attempt 2 failed with EACCES
+31 http fetch GET https://registry.npmjs.org/@radix-ui%2freact-navigation-menu attempt 3 failed with EACCES
+32 silly fetch manifest recharts@*
+33 silly packumentCache full:https://registry.npmjs.org/recharts cache-miss
+34 http fetch GET https://registry.npmjs.org/recharts attempt 1 failed with EACCES
+35 http fetch GET https://registry.npmjs.org/recharts attempt 2 failed with EACCES
+36 http fetch GET https://registry.npmjs.org/recharts attempt 3 failed with EACCES
+37 silly placeDep ROOT @radix-ui/react-accordion@ OK for: zep-docx-dev-client@0.1.0 want: *
+38 silly placeDep ROOT @radix-ui/react-navigation-menu@ OK for: zep-docx-dev-client@0.1.0 want: *
+39 silly placeDep ROOT @radix-ui/react-tabs@ OK for: zep-docx-dev-client@0.1.0 want: *
+40 silly placeDep ROOT recharts@ OK for: zep-docx-dev-client@0.1.0 want: *
+41 verbose type system
+42 verbose stack FetchError: request to https://registry.npmjs.org/@radix-ui%2freact-accordion failed, reason: 
+42 verbose stack     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+42 verbose stack     at ClientRequest.emit (node:events:509:28)
+42 verbose stack     at emitErrorEvent (node:_http_client:112:11)
+42 verbose stack     at _destroy (node:_http_client:1144:9)
+42 verbose stack     at onSocketNT (node:_http_client:1165:5)
+42 verbose stack     at process.processTicksAndRejections (node:internal/process/task_queues:91:21)
+43 error code EACCES
+44 error errno EACCES
+45 error FetchError: request to https://registry.npmjs.org/@radix-ui%2freact-accordion failed, reason: 
+45 error     at ClientRequest.<anonymous> (C:\Program Files\nodejs\node_modules\npm\node_modules\minipass-fetch\lib\index.js:130:14)
+45 error     at ClientRequest.emit (node:events:509:28)
+45 error     at emitErrorEvent (node:_http_client:112:11)
+45 error     at _destroy (node:_http_client:1144:9)
+45 error     at onSocketNT (node:_http_client:1165:5)
+45 error     at process.processTicksAndRejections (node:internal/process/task_queues:91:21) {
+45 error   code: 'EACCES',
+45 error   errno: 'EACCES',
+45 error   type: 'system',
+45 error   requiredBy: '.'
+45 error }
+46 error
+46 error The operation was rejected by your operating system.
+46 error It's possible that the file was already in use (by a text editor or antivirus), or that you lack permissions to access it.
+46 error
+46 error If you believe this might be a permissions issue, please double-check the permissions of the file and its containing directories, or try running the command again as root/Administrator.
+47 silly unfinished npm timer reify 1796728162784
+48 silly unfinished npm timer reify:loadTrees 1796728162797
+49 verbose cwd D:\Code-Teck\Projects\Zep-Dot\dev-client
+50 verbose os Windows_NT 10.0.26100
+51 verbose node v24.19.0
+52 verbose npm  v11.17.0
+53 verbose exit 1
+54 verbose code 1
+55 error A complete log of this run can be found in: D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\_logs\2026-12-08T11_09_18_457Z-debug-0.log

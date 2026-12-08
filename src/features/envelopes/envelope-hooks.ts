@@ -10,10 +10,11 @@ export const envelopeQueryKeys = {
   detail: (id: string) => ["envelopes", "detail", id] as const,
 };
 
-export function useEnvelopeList(filters: Parameters<typeof envelopeService.list>[0] = {}) {
+export function useEnvelopeList(filters: Parameters<typeof envelopeService.list>[0] = {}, options?: { refetchOnWindowFocus?: boolean; refetchOnReconnect?: boolean }) {
   return useQuery({
     queryKey: envelopeQueryKeys.list(filters),
     queryFn: ({ signal }) => envelopeService.list(filters, signal),
+    ...options,
   });
 }
 

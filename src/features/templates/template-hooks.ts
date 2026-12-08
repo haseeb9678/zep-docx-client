@@ -14,7 +14,7 @@ export function useTemplateList(
 ) {
   return useQuery({
     queryKey: templateQueryKeys.list(filters),
-    queryFn: () => templateService.list(filters),
+    queryFn: ({ signal }) => templateService.list(filters, signal),
     enabled,
   });
 }

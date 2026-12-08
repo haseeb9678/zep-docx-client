@@ -1,318 +1,115 @@
-"use client";
-
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  BadgeCheck,
-  FileCheck2,
-  FileSignature,
-  Files,
-  Fingerprint,
-  LockKeyhole,
-  PenLine,
-  ShieldCheck,
-  Workflow,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, BadgeCheck, Braces, FileCheck2, FileStack, Fingerprint, Layers3, LockKeyhole, Send, ShieldCheck, UsersRound } from "lucide-react";
 import Link from "next/link";
 import { MarketingFooter, MarketingHeader } from "@/components/layouts/marketing-shell";
-import { Reveal } from "@/components/shared/reveal";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-const workflows = [
-  {
-    number: "01",
-    title: "Prepare a PDF",
-    description: "Upload one verified PDF source, then add recipients and place fields on its pages.",
-    icon: Files,
-  },
-  {
-    number: "02",
-    title: "Route the agreement",
-    description: "Choose sequential or parallel signing and review the configuration before issuing a revision.",
-    icon: Workflow,
-  },
-  {
-    number: "03",
-    title: "Collect evidence",
-    description: "Recipients use a restricted signing session to review, consent, complete fields and submit.",
-    icon: PenLine,
-  },
-  {
-    number: "04",
-    title: "Access finalized files",
-    description: "After completion, authorized users can access the generated signed PDF and audit certificate.",
-    icon: FileCheck2,
-  },
-];
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ProductPreview } from "./product-preview";
+import { MarketingInteractions, WorkspaceCta } from "./marketing-interactions";
+import { ApiShowcase } from "./api-showcase";
 
 const capabilities = [
-  {
-    icon: Fingerprint,
-    title: "Account security",
-    description: "Cookie-backed refresh sessions, email verification, password recovery and session controls.",
-  },
-  {
-    icon: Files,
-    title: "PDF workflows",
-    description: "One active source PDF per envelope, multiple pages, recipient roles and normalized field placement.",
-  },
-  {
-    icon: Workflow,
-    title: "Sequential or parallel",
-    description: "Set a signing mode and participant order using the envelope configuration APIs.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Revision evidence",
-    description: "Issued revisions preserve their configuration and recipient evidence as the working draft changes.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Completion artifacts",
-    description: "Finalization exposes short-lived authorized download links and a SHA-256 integrity check.",
-  },
-  {
-    icon: LockKeyhole,
-    title: "Replaceable client",
-    description: "The Next.js app is a reference client. Backend contracts do not depend on this frontend framework.",
-  },
-];
+  { icon: Layers3, title: "Place every field with precision", copy: "Add signatures, initials, dates and other fields where they belong on your PDF.", span: "md:col-span-2", illustration: "fields" },
+  { icon: UsersRound, title: "Route signatures your way", copy: "Send to everyone at once or let each person sign in order.", span: "", illustration: "routing" },
+  { icon: FileStack, title: "Reuse a proven setup", copy: "Save your document, fields and recipient roles as a template.", span: "", illustration: "templates" },
+  { icon: FileCheck2, title: "Keep a clear record", copy: "Track recipient activity, preserve issued revisions and download the signed PDF with its audit certificate.", span: "md:col-span-2", illustration: "audit" },
+] as const;
+
+const security = [
+  [LockKeyhole, "Protected access", "Account sessions and recipient-specific signing links restrict who can view or act."],
+  [Fingerprint, "Document integrity", "Compare the SHA-256 checksum of a downloaded artifact with the issued record."],
+  [ShieldCheck, "Preserved evidence", "Issued revisions and submitted signatures stay scoped to the agreement and its recipients."],
+] as const;
 
 const questions = [
-  {
-    question: "Is this a production signing service?",
-    answer: "This is a reference client for the Zep Docx backend. Availability depends on server configuration, email delivery and object-storage setup.",
-  },
-  {
-    question: "Does the audit certificate provide a digital certificate signature?",
-    answer: "No. The generated audit certificate summarizes workflow evidence; it is not an X.509 certificate or a CMS/PAdES digital signature.",
-  },
-  {
-    question: "Can I use a different frontend?",
-    answer: "Yes. The backend exposes independent GraphQL and REST contracts. This Next.js project is a sample client, not a backend dependency.",
-  },
-  {
-    question: "Does this product claim a compliance certification?",
-    answer: "No compliance certification or legal conclusion is claimed by this reference experience.",
-  },
-];
+  ["What can I upload?", "Each envelope uses one verified PDF source. You can prepare multiple pages and assign fields to multiple recipients."],
+  ["Can signers complete an agreement on a phone?", "Yes. Invite recipients to a browser-based signing session where they can type, draw or upload their signature."],
+  ["How does signing order work?", "Sequential routing invites required recipients in order. Parallel routing lets eligible recipients act at the same time."],
+  ["What do I receive when signing finishes?", "Once finalization completes, authorized users can access the signed PDF and audit certificate for the issued revision."],
+  ["Can I integrate my own application?", "Yes. The REST and GraphQL APIs expose envelope, recipient and document operations. Use a creator access token for protected calls."],
+] as const;
 
-function ProductPreview() {
-  return (
-    <div className="relative mx-auto w-full max-w-[620px]">
-      <div className="overflow-hidden rounded-[1.65rem] border bg-card shadow-[0_32px_90px_-50px_rgba(0,0,0,0.22)]">
-        <div className="flex items-center justify-between border-b px-5 py-4">
-          <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-xl bg-accent text-primary">
-              <FileSignature size={18} />
-            </span>
-            <div>
-              <p className="text-sm font-semibold">Agreement workspace</p>
-              <p className="text-xs text-muted-foreground">Illustrative interface</p>
-            </div>
-          </div>
-          <Badge tone="muted">Preview</Badge>
-        </div>
-        <div className="grid gap-4 bg-muted/50 p-4 sm:grid-cols-[minmax(0,1fr)_190px]">
-          <div className="min-h-[350px] rounded-xl border bg-background p-6 shadow-sm">
-            <div className="flex items-start justify-between gap-5">
-              <div>
-                <div className="h-2 w-24 rounded bg-primary/30" />
-                <div className="mt-3 h-2 w-40 rounded bg-muted" />
-              </div>
-              <span className="text-xs text-muted-foreground">PDF page</span>
-            </div>
-            <div className="mt-9 space-y-3">
-              <div className="h-1.5 w-full rounded bg-muted" />
-              <div className="h-1.5 w-[94%] rounded bg-muted" />
-              <div className="h-1.5 w-[88%] rounded bg-muted" />
-              <div className="h-1.5 w-[76%] rounded bg-muted" />
-            </div>
-            <div className="mt-9 rounded-lg border border-dashed border-primary/50 bg-accent/50 p-3">
-              <p className="text-xs font-semibold text-primary">Signature field</p>
-              <div className="mt-4 h-px bg-primary/30" />
-            </div>
-            <div className="mt-5 space-y-3">
-              <div className="h-1.5 w-full rounded bg-muted" />
-              <div className="h-1.5 w-3/4 rounded bg-muted" />
-            </div>
-          </div>
-          <aside className="rounded-xl border bg-background p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Preparation</p>
-            {["PDF", "Recipients", "Fields", "Review"].map((item, index) => (
-              <div key={item} className="mt-3 flex items-center gap-3 rounded-lg border px-3 py-2.5">
-                <span className={`grid size-6 place-items-center rounded-full text-xs font-semibold ${
-                  index === 0 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                }`}>
-                  {index + 1}
-                </span>
-                <span className="text-sm font-medium">{item}</span>
-              </div>
-            ))}
-            <p className="mt-4 text-xs leading-5 text-muted-foreground">
-              This illustration contains no real envelope, recipient or document data.
-            </p>
-          </aside>
-        </div>
-      </div>
-    </div>
-  );
+function FeatureVisual({ name }: { name: string }) {
+  if (name === "fields") return <div className="feature-mini flex flex-wrap items-center gap-2">
+    {["Signature", "Initials", "Date signed", "Name"].map((label) => <span key={label} className="rounded-md border border-dashed border-primary/35 bg-accent px-2.5 py-2 text-xs font-medium text-primary">{label}</span>)}</div>;
+  if (name === "routing") return <div className="feature-mini flex items-center gap-2">
+    <span className="rounded-full bg-accent px-2.5 py-1.5 text-xs font-semibold text-primary">Maya</span><ArrowRight size={14} className="text-muted-foreground" /><span className="rounded-full border bg-card px-2.5 py-1.5 text-xs">Eli</span></div>;
+  if (name === "templates") return <div className="feature-mini flex items-center gap-2 text-xs text-muted-foreground"><FileStack size={16} className="text-primary" /><span>Internship agreement</span><span className="ml-auto text-success">Ready</span></div>;
+  return <div className="feature-mini flex flex-wrap items-center gap-2 text-xs"><BadgeCheck size={17} className="text-success" /><span className="font-semibold">Audit certificate</span><span className="rounded-full bg-success/10 px-2 py-1 font-medium text-success">Evidence recorded</span></div>;
 }
 
 export function MarketingPage() {
-  return (
-    <div className="overflow-hidden">
-      <MarketingHeader />
-      <main id="main-content">
-        <section id="product" className="relative isolate">
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[680px] bg-[radial-gradient(ellipse_at_55%_0%,rgba(147,197,253,0.18),transparent_58%)]" />
-          <div className="grid w-full items-center gap-14 px-[clamp(1.25rem,4vw,4rem)] pb-20 pt-16 sm:pt-24 lg:grid-cols-[0.88fr_1.12fr] lg:gap-10 lg:pb-28">
-            <div>
-              <Badge className="gap-2 px-3 py-1.5 text-xs">
-                <FileSignature size={13} /> Zep Docx reference client
-              </Badge>
-              <h1 className="mt-7 max-w-2xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] sm:text-5xl lg:text-[3.8rem]">
-                Electronic agreements, with a clearer workflow.
-              </h1>
-              <p className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-                Prepare PDF-based agreements, route them to recipients and follow revision-aware signing and finalization through the Zep Docx API.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Button size="lg" asChild>
-                  <Link href="/signup">Create an account <ArrowUpRight size={17} /></Link>
-                </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <a href="#how-it-works">See how it works <ArrowDown size={16} /></a>
-                </Button>
-              </div>
-              <p className="mt-6 max-w-xl text-xs leading-5 text-muted-foreground">
-                The Next.js app is replaceable. It does not define or constrain the backend architecture.
-              </p>
+  return <>
+    <MarketingHeader />
+    <main id="main-content">
+      <section id="product" className="hero-surface">
+        <div className="site-width relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[.9fr_1.1fr] lg:gap-11 lg:py-22">
+          <div className="min-w-0">
+            <p className="hero-label"><span /> Electronic signatures, made clear</p>
+            <h1 className="hero-title">Create, send and sign <span>with confidence.</span></h1>
+            <p className="mt-5 max-w-[31rem] text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">Prepare PDFs, route signatures and track every agreement through completion in one workspace.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <WorkspaceCta />
+              <Button variant="outline" size="lg" asChild><a href="#demo">Explore demo <ArrowDown size={16} /></a></Button>
             </div>
-            <ProductPreview />
-          </div>
-        </section>
-
-        <section id="features" className="border-y bg-card/70 px-[clamp(1.25rem,4vw,4rem)] py-20 lg:py-24">
-          <Reveal>
-            <div className="mx-auto max-w-3xl text-center">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Platform capabilities</p>
-              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">Designed around the agreement lifecycle</h2>
-              <p className="mt-4 text-base leading-7 text-muted-foreground">
-                These workflows are backed by server APIs. Availability in this sample depends on the configured services and authorization.
-              </p>
-            </div>
-          </Reveal>
-          <div className="mx-auto mt-11 grid max-w-7xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {capabilities.map((feature, index) => {
-              const Icon = feature.icon;
-              return (
-                <Reveal key={feature.title} delay={index * 0.035}>
-                  <article className="h-full rounded-2xl border bg-background p-6 transition hover:border-primary/30 hover:shadow-md">
-                    <span className="grid size-10 place-items-center rounded-xl bg-accent text-primary">
-                      <Icon size={19} />
-                    </span>
-                    <h3 className="mt-4 text-base font-semibold">{feature.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{feature.description}</p>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
-        </section>
-
-        <section id="how-it-works" className="px-[clamp(1.25rem,4vw,4rem)] py-20 lg:py-24">
-          <Reveal>
-            <div className="mx-auto max-w-3xl text-center">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">How it works</p>
-              <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">From source PDF to completed revision</h2>
-            </div>
-          </Reveal>
-          <div className="mx-auto mt-11 grid max-w-7xl gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {workflows.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <Reveal key={step.number} delay={index * 0.04}>
-                  <article className="h-full rounded-2xl border bg-card p-6">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-primary">{step.number}</span>
-                      <Icon size={19} className="text-muted-foreground" />
-                    </div>
-                    <h3 className="mt-7 text-lg font-semibold">{step.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
-        </section>
-
-        <section id="security" className="border-y bg-muted/40 px-[clamp(1.25rem,4vw,4rem)] py-16">
-          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Evidence and access</p>
-              <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Transparent workflow, accurate claims</h2>
-              <p className="mt-3 max-w-3xl text-sm leading-6 text-muted-foreground">
-                Zep Docx provides electronic-signature workflow evidence and downloadable artifacts. The audit certificate is an evidence summary, not an X.509 certificate, CMS/PAdES signature, or compliance certification.
-              </p>
-            </div>
-            <Button variant="outline" asChild>
-              <Link href="/login">Sign in to your workspace <ArrowRight size={16} /></Link>
-            </Button>
-          </div>
-        </section>
-
-        <section id="developer" className="px-[clamp(1.25rem,4vw,4rem)] py-20 lg:py-24">
-          <div className="mx-auto grid max-w-7xl gap-8 rounded-[1.75rem] border bg-card p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">For developers</p>
-              <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Use the backend from any client</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-                The server exposes framework-independent GraphQL and REST APIs. This frontend demonstrates the contracts without making the backend dependent on Next.js.
-              </p>
-            </div>
-            <Button asChild>
-              <Link href="/signup">Explore the workspace <ArrowRight size={16} /></Link>
-            </Button>
-          </div>
-        </section>
-
-        <section id="faq" className="border-t bg-card/50 px-[clamp(1.25rem,4vw,4rem)] py-20">
-          <div className="mx-auto max-w-3xl">
-            <h2 className="text-center text-3xl font-semibold tracking-tight">Frequently asked questions</h2>
-            <div className="mt-9 divide-y rounded-2xl border bg-background px-5">
-              {questions.map((item) => (
-                <details key={item.question} className="group py-5">
-                  <summary className="cursor-pointer list-none text-sm font-semibold focus-visible:outline-2 focus-visible:outline-ring">
-                    <span className="flex items-center justify-between gap-4">
-                      {item.question}
-                      <ArrowDown size={16} className="shrink-0 text-muted-foreground transition group-open:rotate-180" />
-                    </span>
-                  </summary>
-                  <p className="mt-3 pr-7 text-sm leading-6 text-muted-foreground">{item.answer}</p>
-                </details>
-              ))}
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5"><ShieldCheck size={15} className="text-success" /> Protected signing links</span>
+              <span className="flex items-center gap-1.5"><BadgeCheck size={15} className="text-success" /> Downloadable audit evidence</span>
             </div>
           </div>
-        </section>
-
-        <section className="px-[clamp(1.25rem,4vw,4rem)] pb-20">
-          <div className="mx-auto flex max-w-7xl flex-col gap-6 rounded-[1.75rem] bg-primary px-7 py-9 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:px-10">
-            <div>
-              <h2 className="text-2xl font-semibold">Ready to explore the reference client?</h2>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-primary-foreground/80">
-                Sign in to work with the APIs enabled for your environment.
-              </p>
-            </div>
-            <Button variant="outline" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10" asChild>
-              <Link href="/signup">Get started <ArrowUpRight size={16} /></Link>
-            </Button>
+          <ProductPreview />
+        </div>
+      </section>
+      <section id="features" className="section-pad bg-card">
+        <div className="site-width">
+          <header className="mb-7 max-w-2xl">
+            <p className="section-label">The workspace</p>
+            <h2 className="section-title">A clear path from PDF to signed.</h2>
+            <p className="section-copy">Everything you need to prepare an agreement, collect signatures and find the completed record.</p>
+          </header>
+          <div className="grid gap-3 md:grid-cols-3">
+            {capabilities.map(({ icon: Icon, title, copy, span, illustration }) => <article key={title} className={`feature-card ${span}`}>
+              <span className="preview-icon grid size-10 place-items-center rounded-xl"><Icon size={20} /></span>
+              <h3 className="mt-4 text-lg font-semibold tracking-tight">{title}</h3><p className="mt-1.5 max-w-lg text-sm leading-6 text-muted-foreground">{copy}</p>
+              <FeatureVisual name={illustration} />
+            </article>)}
           </div>
-        </section>
-      </main>
-      <MarketingFooter />
-    </div>
-  );
+        </div>
+      </section>
+      <MarketingInteractions />
+      <section id="security" className="section-pad border-y bg-card">
+        <div className="site-width">
+          <p className="section-label">Security and evidence</p><h2 className="section-title">Know who signed and what they signed.</h2>
+          <div className="mt-7 grid gap-3 md:grid-cols-3">{security.map(([Icon, title, copy]) => <article key={title} className="feature-card">
+            <span className="preview-icon grid size-10 place-items-center rounded-xl"><Icon size={19} /></span>
+            <h3 className="mt-4 text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-muted-foreground">{copy}</p>
+          </article>)}</div>
+        </div>
+      </section>
+      <section id="developers" className="section-pad">
+        <div className="site-width grid min-w-0 items-center gap-7 xl:grid-cols-[.6fr_1.4fr]">
+          <div className="min-w-0"><span className="preview-icon grid size-11 place-items-center rounded-xl"><Braces size={20} /></span>
+            <h2 className="section-title mt-4">Build signing into your product.</h2>
+            <p className="section-copy">Create envelopes, configure recipients and read signing status through the same REST and GraphQL APIs as the workspace.</p>
+            <Button variant="outline" asChild className="mt-4"><Link href="/developers">API documentation <ArrowUpRight size={15} /></Link></Button>
+          </div><ApiShowcase />
+        </div>
+      </section>
+      <section id="faq" className="section-pad border-t bg-card">
+        <div className="site-width grid gap-6 lg:grid-cols-[.65fr_1.35fr]">
+          <div><p className="section-label">FAQ</p><h2 className="section-title">Before you send.</h2></div>
+          <Accordion type="single" collapsible className="divide-y rounded-xl border bg-background">
+            {questions.map(([question, answer]) => <AccordionItem key={question} value={question}><AccordionTrigger>{question}</AccordionTrigger><AccordionContent>{answer}</AccordionContent></AccordionItem>)}
+          </Accordion>
+        </div>
+      </section>
+      <section className="site-width py-12 sm:py-16">
+        <div className="site-cta flex flex-wrap items-center justify-between gap-5 rounded-2xl px-5 py-8 text-white sm:px-9 sm:py-10">
+          <div><Send size={22} className="mb-3 text-indigo-200" /><h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Send your next agreement.</h2><p className="mt-2 text-sm text-slate-300">Start with a PDF or reuse a template from your workspace.</p></div>
+          <WorkspaceCta />
+        </div>
+      </section>
+    </main>
+    <MarketingFooter />
+  </>;
 }
+

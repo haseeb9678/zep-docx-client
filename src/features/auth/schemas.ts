@@ -28,6 +28,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Enter your password.").max(128),
 });
 
+export const authOtpSchema = z.object({
+  code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code sent to your email."),
+});
+
 export const signupSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name.").max(50),
   lastName: z.string().trim().max(50).optional().or(z.literal("")),
@@ -68,6 +72,7 @@ export const changePasswordSchema = z.object({
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
+export type AuthOtpFormValues = z.infer<typeof authOtpSchema>;
 export type SignupFormValues = z.infer<typeof signupSchema>;
 export type ForgotPasswordFormValues = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordFormValues = z.infer<typeof resetPasswordSchema>;

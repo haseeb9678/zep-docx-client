@@ -1,5 +1,6 @@
 import { graphqlRequest } from "@/lib/graphql-client";
 import type {
+  AuthChallengePayload,
   AuthIdentity,
   AuthPayload,
   AuthSession,
@@ -17,9 +18,8 @@ const AUTH_USER_FIELDS = `
 const LOGIN = `
   mutation Login($input: LoginInput!) {
     login(input: $input) {
-      accessToken
+      challengeId
       emailDeliveryStatus
-      ${AUTH_USER_FIELDS}
     }
   }
 `;
@@ -27,6 +27,15 @@ const LOGIN = `
 const REGISTER = `
   mutation Register($input: RegisterInput!) {
     register(input: $input) {
+      challengeId
+      emailDeliveryStatus
+    }
+  }
+`;
+
+const VERIFY_AUTH_OTP = `
+  mutation VerifyAuthOtp($challengeId: ID!, $code: String!) {
+    verifyAuthOtp(challengeId: $challengeId, code: $code) {
       accessToken
       emailDeliveryStatus
       ${AUTH_USER_FIELDS}
@@ -35,8 +44,8 @@ const REGISTER = `
 `;
 
 export const authService = {
-  async login(input: LoginFormValues): Promise<AuthPayload> {
-    const result = await graphqlRequest<{ login: AuthPayload }>(LOGIN, {
+  async login(input: LoginFormValues): Promise<AuthChallengePayload> {
+    const result = await graphqlRequest<{ login: AuthChallengePayload }>(LOGIN, {
       variables: { input },
       accessToken: null,
       retryAuthentication: false,
@@ -44,19 +53,40 @@ export const authService = {
     return result.login;
   },
 
-  async register(input: SignupFormValues): Promise<AuthPayload> {
+  async register(input: SignupFormValues): Promise<AuthChallengePayload> {
     const registration = {
       firstName: input.firstName,
       lastName: input.lastName?.trim() || undefined,
       email: input.email,
       password: input.password,
     };
-    const result = await graphqlRequest<{ register: AuthPayload }>(REGISTER, {
+    const result = await graphqlRequest<{ register: AuthChallengePayload }>(REGISTER, {
       variables: { input: registration },
       accessToken: null,
       retryAuthentication: false,
     });
     return result.register;
+  },
+
+  async verifyAuthOtp(challengeId: string, code: string): Promise<AuthPayload> {
+    const result = await graphqlRequest<{ verifyAuthOtp: AuthPayload }>(VERIFY_AUTH_OTP, {
+      variables: { challengeId, code },
+      accessToken: null,
+      retryAuthentication: false,
+    });
+    return result.verifyAuthOtp;
+  },
+
+  async resendAuthOtp(challengeId: string): Promise<AuthChallengePayload> {
+    const result = await graphqlRequest<{ resendAuthOtp: AuthChallengePayload }>(
+      "mutation ResendAuthOtp($challengeId: ID!) { resendAuthOtp(challengeId: $challengeId) { challengeId emailDeliveryStatus } }",
+      {
+        variables: { challengeId },
+        accessToken: null,
+        retryAuthentication: false,
+      },
+    );
+    return result.resendAuthOtp;
   },
 
   async logout(): Promise<boolean> {

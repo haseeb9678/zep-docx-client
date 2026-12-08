@@ -9,18 +9,20 @@ import { createQueryClient } from "@/lib/query-client";
 import { AuthBootstrap } from "@/components/providers/auth-bootstrap";
 import { AccessibilityProvider } from "@/components/providers/accessibility-provider";
 import { ConnectivityProvider } from "@/components/providers/connectivity-provider";
+import { AccessibilityControls } from "@/components/shared/accessibility-controls";
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [queryClient] = useState(createQueryClient);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
         <AccessibilityProvider>
           <ConnectivityProvider>
             <a className="skip-link" href="#main-content">Skip to main content</a>
             <Suspense fallback={null}><AuthBootstrap /></Suspense>
             {children}
+            <Suspense fallback={null}><AccessibilityControls /></Suspense>
             <Toaster
               position="top-right"
               offset={{ top: 20, right: 20 }}

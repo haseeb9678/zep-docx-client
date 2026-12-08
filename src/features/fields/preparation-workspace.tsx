@@ -462,6 +462,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
   const [chosenRecipient, setRecipientId] = useState("");
   const [autoFill, setAutoFill] = useState(false);
   const [mobilePaletteOpen, setMobilePaletteOpen] = useState(false);
+  const [paletteCollapsed, setPaletteCollapsed] = useState(false);
   const [propertiesOpen, setPropertiesOpen] = useState(false);
   const propertiesPanel = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -802,7 +803,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b bg-card px-4 py-3 sm:px-6">
+      <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b bg-card/95 px-4 py-3 backdrop-blur sm:px-6">
         <Link href={`/envelopes/${envelopeId}`} onClick={navigateToEnvelope} className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold" aria-label={`Back to ${envelope.title}`}>
           <ArrowLeft size={18} /><span className="max-w-[65vw] truncate sm:max-w-[42vw]">{envelope.title}</span>
         </Link>
@@ -890,9 +891,9 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
           action={<Button asChild variant="outline"><Link href={`/envelopes/${envelopeId}`}>Add recipients</Link></Button>}
         />
       ) : (
-        <div className={`grid min-w-0 ${viewMode === "PREPARE" ? "md:grid-cols-[218px_minmax(0,1fr)]" : "xl:grid-cols-[minmax(0,1fr)_320px]"}`}>
+        <div className={`grid min-w-0 ${viewMode === "PREPARE" ? paletteCollapsed ? "md:grid-cols-[minmax(0,1fr)]" : "md:grid-cols-[218px_minmax(0,1fr)]" : "xl:grid-cols-[minmax(0,1fr)_320px]"}`}>
           {viewMode === "PREPARE" && (
-          <aside id="field-palette" className={`h-fit bg-card p-4 md:min-h-[calc(100dvh-68px)] md:border-r ${
+          <aside id="field-palette" aria-label="Field palette" className={`h-fit bg-card p-4 md:min-h-[calc(100dvh-68px)] md:border-r ${paletteCollapsed ? "md:hidden" : ""} ${
             mobilePaletteOpen ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:max-h-[68dvh] max-md:overflow-auto max-md:rounded-t-xl max-md:border-t max-md:shadow-xl" : "max-md:hidden"
           }`}>
             <div className="mb-4">
@@ -951,9 +952,10 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
           )}
 
           <Card className="min-w-0 overflow-hidden rounded-none border-0 shadow-none">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b p-3 sm:p-4">
               {viewMode === "PREPARE" && <Button size="sm" variant="outline" className="md:hidden" aria-expanded={mobilePaletteOpen} aria-controls="field-palette"
                 onClick={() => setMobilePaletteOpen((open) => !open)}><Plus size={15} /> Fields</Button>}
+              {viewMode === "PREPARE" && <Button size="sm" variant="ghost" className="hidden md:inline-flex" aria-expanded={!paletteCollapsed} aria-controls="field-palette" onClick={() => setPaletteCollapsed((collapsed) => !collapsed)}>{paletteCollapsed ? "Show palette" : "Hide palette"}</Button>}
               <div className="flex items-center gap-2">
                 <Button size="icon" variant="outline" aria-label="Previous PDF page" disabled={pageNumber <= 1} onClick={() => setPageNumber((current) => Math.max(1, current - 1))}>
                   <ArrowLeft size={15} />
@@ -976,7 +978,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
                   : viewMode === "LIVE" ? "Read-only · issued revision" : "Read-only · finalized artifact"}
               </span>
             </div>
-            <div className="h-[calc(100dvh-9rem)] min-h-80 overflow-auto bg-muted p-3 sm:p-6">
+            <div className="h-[calc(100dvh-9rem)] min-h-80 overflow-auto overscroll-contain bg-muted p-3 sm:p-6">
               {displayedPdfLoading ? (
                 <div role="status" aria-label="Loading PDF page">
                   <Skeleton className="mx-auto aspect-[8.5/11] w-full max-w-3xl" />

@@ -1,13 +1,13 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, FileStack, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings, Shapes } from "lucide-react";
+import { ChevronDown, Contact, FileStack, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings, Shapes } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { showErrorToast } from "@/lib/toast-notifications";
 import { ProtectedGate } from "@/components/layouts/protected-gate";
-import { AccessibilityControls } from "@/components/shared/accessibility-controls";
+import { WorkspaceSearch } from "@/components/layouts/workspace-search";
 import { Brand } from "@/components/shared/brand";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { UserAvatar } from "@/components/shared/user-avatar";
@@ -24,6 +24,7 @@ const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutGrid },
   { href: "/envelopes", label: "Documents", icon: FileStack },
   { href: "/templates", label: "Templates", icon: Shapes },
+  { href: "/contacts", label: "Contacts", icon: Contact },
   { href: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
@@ -31,15 +32,13 @@ function Navigation({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
   const pathname = usePathname();
   return (
     <>
-      <div className="flex h-16 shrink-0 items-center bg-gradient-to-r from-blue-50/80 via-white to-white px-4 dark:from-slate-900 dark:via-blue-950/30 dark:to-slate-900">
+      <div className="flex h-16 shrink-0 items-center border-b border-sidebar-foreground/10 px-4">
         <Brand href="/dashboard" compact={collapsed} />
       </div>
-      <div className="px-3 pb-7 pt-3">
+      <div className="px-3 pb-5 pt-4">
         <Button
           asChild
-          className={collapsed
-            ? "mx-auto size-9"
-            : "w-full bg-gradient-to-r from-blue-50 via-sky-50 to-blue-100 text-slate-800 hover:from-blue-100 hover:to-sky-100 dark:from-slate-800 dark:via-blue-950 dark:to-slate-800 dark:text-blue-50"}
+          className={`gradient-action ${collapsed ? "mx-auto size-10" : "w-full justify-center gap-2"}`}
           size={collapsed ? "icon" : "sm"}
         >
           <Link href="/envelopes/new" prefetch={false} onClick={onNavigate} aria-label="New document" title={collapsed ? "New document" : undefined}>
@@ -47,8 +46,8 @@ function Navigation({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
           </Link>
         </Button>
       </div>
-      <nav className="space-y-1 px-3" aria-label="Workspace navigation">
-        {!collapsed && <p className="px-3 pb-2 text-xs font-semibold text-muted-foreground">Workspace</p>}
+      <nav className="space-y-1 px-3 pb-5" aria-label="Workspace navigation">
+        {!collapsed && <p className="px-3 pb-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Workspace</p>}
         {navigation.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(href + "/");
           return (
@@ -60,9 +59,9 @@ function Navigation({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?
               aria-current={active ? "page" : undefined}
               aria-label={collapsed ? label : undefined}
               title={collapsed ? label : undefined}
-              className={`flex h-10 items-center gap-3 rounded-lg text-sm font-medium outline-offset-[-3px] ${collapsed ? "justify-center" : "px-3"} ${active ? "bg-gradient-to-r from-blue-50 to-sky-100 text-slate-800 dark:from-slate-800 dark:to-blue-950 dark:text-blue-100" : "text-sidebar-foreground hover:bg-muted hover:text-foreground"}`}
+              className={`group flex h-10 items-center gap-3 rounded-xl text-sm outline-offset-[-3px] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring ${collapsed ? "justify-center" : "px-3"} ${active ? "bg-sidebar-accent font-semibold text-primary shadow-sm ring-1 ring-primary/10" : "font-medium text-sidebar-foreground hover:bg-sidebar-accent/70 hover:text-foreground"}`}
             >
-              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+              <Icon size={18} strokeWidth={1.8} aria-hidden="true" className={active ? "text-primary" : "text-muted-foreground transition-colors group-hover:text-primary"} />
               {!collapsed && label}
             </Link>
           );
@@ -93,7 +92,7 @@ function AccountMenu({ compact = false }: { compact?: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className={`h-10 w-full gap-2 px-1.5 ${compact ? "justify-center" : "justify-start"}`} aria-label="Account menu">
+        <Button variant="ghost" className={`h-11 w-full gap-2 rounded-xl px-2 transition-colors hover:bg-sidebar-accent ${compact ? "justify-center" : "justify-start"}`} aria-label="Account menu">
           <UserAvatar firstName={user?.firstName} lastName={user?.lastName} avatarUrl={user?.avatarUrl} className="size-7" />
           {!compact && (
             <>
@@ -147,39 +146,45 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         </main>
       ) : (
         <div className={`min-h-dvh bg-background lg:grid ${collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[236px_minmax(0,1fr)]"}`}>
-          <aside className="sticky top-0 hidden h-dvh min-h-0 flex-col border-r bg-sidebar lg:flex">
-            <Navigation collapsed={collapsed} />
-            <div className="mt-auto border-t p-3"><AccountMenu compact={collapsed} /></div>
+          <aside id="workspace-sidebar" className="sticky top-0 hidden h-dvh min-h-0 flex-col overflow-hidden border-r border-border/80 bg-sidebar lg:flex">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              <Navigation collapsed={collapsed} />
+            </div>
+            <div className="shrink-0 border-t border-border/80 bg-sidebar p-3"><AccountMenu compact={collapsed} /></div>
           </aside>
           <div className="min-w-0">
-            <header className="sticky backdrop-blur-sm top-0 z-20 flex h-16 items-center justify-between gap-3 border-b bg-gradient-to-r from-card via-blue-50/50 to-card px-4 dark:via-blue-950/20 sm:px-7">
+            <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-border/80 bg-card/90 px-4 backdrop-blur-xl sm:px-7">
               <div className="flex items-center gap-3">
                 <Dialog open={mobileOpen} onOpenChange={setMobileOpen}>
                   <DialogTrigger asChild>
                     <Button className="size-9 lg:hidden" size="icon" variant="ghost" aria-label="Open workspace navigation"><Menu size={18} /></Button>
                   </DialogTrigger>
-                  <DialogContent className="inset-y-0 left-0 top-0 flex h-dvh max-h-none w-[min(86vw,280px)] translate-x-0 translate-y-0 flex-col rounded-none border-y-0 border-l-0 bg-sidebar p-0 lg:hidden">
+                  <DialogContent className="inset-y-0 left-0 top-0 flex h-dvh max-h-none w-[min(86vw,288px)] translate-x-0 translate-y-0 flex-col rounded-none border-y-0 border-l-0 border-r border-border/80 bg-sidebar p-0 lg:hidden">
                     <DialogTitle className="sr-only">Workspace navigation</DialogTitle>
                     <DialogDescription className="sr-only">Open a workspace page.</DialogDescription>
-                    <Navigation collapsed={false} onNavigate={() => setMobileOpen(false)} />
+                    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+                      <Navigation collapsed={false} onNavigate={() => setMobileOpen(false)} />
+                    </div>
                   </DialogContent>
                 </Dialog>
                 <Button className="hidden size-9 lg:inline-flex" size="icon" variant="ghost"
                   aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
                   title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  aria-controls="workspace-sidebar"
+                  aria-expanded={!collapsed}
                   onClick={() => setSidebarCollapsed(!collapsed)}>
                   <PanelIcon size={18} />
                 </Button>
                 <span className="text-sm font-semibold">{section}</span>
               </div>
               <div className="flex items-center gap-1">
-                <AccessibilityControls />
+                <WorkspaceSearch />
                 <ThemeToggle />
-                <div className="lg:hidden"><AccountMenu compact /></div>
+                <AccountMenu compact />
               </div>
             </header>
             <ConnectionNotice />
-            <main id="main-content" className="mx-auto w-full max-w-[1400px] px-4 py-7 sm:px-7 sm:py-10 lg:px-10">
+            <main id="main-content" className="mr-auto w-full max-w-[1920px] px-4 py-7 sm:px-7 sm:py-10 lg:px-8 2xl:px-10">
               {children}
             </main>
           </div>

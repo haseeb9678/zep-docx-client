@@ -1,0 +1,58 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.17.0
+2 info using node@v24.19.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:D:\Code-Teck\Projects\Zep-Dot\dev-client\.npmrc
+5 silly config load:file:C:\Users\hasee\.npmrc
+6 silly config load:file:C:\Users\hasee\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install geist
+8 verbose argv "install" "geist" "--cache" ".redesign-cache" "--no-audit" "--no-fund"
+9 verbose logfile logs-max:10 dir:D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\_logs\2026-12-08T11_23_44_204Z-
+10 verbose logfile D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\_logs\2026-12-08T11_23_44_204Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 silly idealTree buildDeps
+14 silly fetch manifest geist@*
+15 silly packumentCache full:https://registry.npmjs.org/geist cache-miss
+16 http fetch GET 200 https://registry.npmjs.org/geist 2143ms (cache miss)
+17 silly packumentCache full:https://registry.npmjs.org/geist set size:undefined disposed:false
+18 silly fetch manifest next@16.4.6
+19 silly packumentCache full:https://registry.npmjs.org/next cache-miss
+20 http fetch GET 200 https://registry.npmjs.org/next 4802ms (cache miss)
+21 silly packumentCache full:https://registry.npmjs.org/next set size:undefined disposed:false
+22 silly fetch manifest @opentelemetry/api@^1.1.0
+23 silly packumentCache full:https://registry.npmjs.org/@opentelemetry%2fapi cache-miss
+24 http fetch GET 200 https://registry.npmjs.org/@opentelemetry%2fapi 281ms (cache miss)
+25 silly packumentCache full:https://registry.npmjs.org/@opentelemetry%2fapi set size:undefined disposed:false
+26 silly fetch manifest @playwright/test@^1.51.1
+27 silly packumentCache full:https://registry.npmjs.org/@playwright%2ftest cache-miss
+28 http fetch GET 200 https://registry.npmjs.org/@playwright%2ftest 1886ms (cache miss)
+29 silly packumentCache full:https://registry.npmjs.org/@playwright%2ftest set size:undefined disposed:false
+30 silly fetch manifest babel-plugin-react-compiler@*
+31 silly packumentCache full:https://registry.npmjs.org/babel-plugin-react-compiler cache-miss
+32 http fetch GET 200 https://registry.npmjs.org/babel-plugin-react-compiler 348ms (cache miss)
+33 silly packumentCache full:https://registry.npmjs.org/babel-plugin-react-compiler set size:undefined disposed:false
+34 silly fetch manifest react@19.3.0
+35 silly packumentCache full:https://registry.npmjs.org/react cache-miss
+36 http cache https://registry.npmjs.org/react 254ms (cache hit)
+37 silly packumentCache full:https://registry.npmjs.org/react set size:7199443 disposed:false
+38 silly fetch manifest react-dom@19.3.0
+39 silly packumentCache full:https://registry.npmjs.org/react-dom cache-miss
+40 http cache https://registry.npmjs.org/react-dom 177ms (cache hit)
+41 silly packumentCache full:https://registry.npmjs.org/react-dom set size:9745155 disposed:false
+42 silly fetch manifest sass@^1.3.0
+43 silly packumentCache full:https://registry.npmjs.org/sass cache-miss
+44 http fetch GET 200 https://registry.npmjs.org/sass 250ms (cache miss)
+45 silly packumentCache full:https://registry.npmjs.org/sass set size:undefined disposed:false
+46 silly placeDep ROOT geist@1.9.2 OK for: zep-docx-dev-client@0.1.0 want: *
+47 silly reify moves {}
+48 http cache geist@https://registry.npmjs.org/geist/-/geist-1.9.2.tgz 0ms (cache hit)
+49 silly tarball no local data for geist@https://registry.npmjs.org/geist/-/geist-1.9.2.tgz. Extracting by manifest.
+50 http fetch GET 200 https://registry.npmjs.org/geist/-/geist-1.9.2.tgz 7067ms (cache miss)
+51 silly ADD node_modules/geist
+52 verbose cwd D:\Code-Teck\Projects\Zep-Dot\dev-client
+53 verbose os Windows_NT 10.0.26100
+54 verbose node v24.19.0
+55 verbose npm  v11.17.0
+56 verbose exit 0
+57 info ok

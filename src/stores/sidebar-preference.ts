@@ -1,8 +1,15 @@
 const listeners = new Set<() => void>();
 const STORAGE_KEY = "zep-sidebar-collapsed";
+let collapsedPreference = false;
 
 function getSnapshot() {
-  return typeof window !== "undefined" && window.localStorage.getItem(STORAGE_KEY) === "true";
+  if (typeof window === "undefined") return collapsedPreference;
+  try {
+    collapsedPreference = window.localStorage.getItem(STORAGE_KEY) === "true";
+  } catch {
+    // Keep the in-memory preference when browser storage is unavailable.
+  }
+  return collapsedPreference;
 }
 
 function subscribe(listener: () => void) {
@@ -27,6 +34,11 @@ export function subscribeSidebarPreference(listener: () => void) {
 
 export function setSidebarCollapsed(collapsed: boolean) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(STORAGE_KEY, String(collapsed));
+  collapsedPreference = collapsed;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, String(collapsed));
+  } catch {
+    // The preference still applies for this session without persistent storage.
+  }
   listeners.forEach((listener) => listener());
 }

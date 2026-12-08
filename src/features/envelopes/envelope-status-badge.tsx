@@ -12,7 +12,7 @@ const states = {
   EXPIRED: { label: "Expired", icon: Clock3 },
 } satisfies Record<EnvelopeStatus, { label: string; icon: typeof FileText }>;
 
-export const envelopeStatusLabels = Object.entries(states).map(([value, { label }]) => ({ value, label }));
+export const envelopeStatusLabels = (Object.keys(states) as EnvelopeStatus[]).map((value) => ({ value, label: states[value].label }));
 
 export function EnvelopeStatusBadge({ status }: { status: EnvelopeStatus }) {
   const { label, icon: Icon } = states[status];

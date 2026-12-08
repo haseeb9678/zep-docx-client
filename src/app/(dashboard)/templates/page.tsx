@@ -1,8 +1,9 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Archive, Copy, FolderOpen, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { Archive, ChevronLeft, ChevronRight, Copy, FolderOpen, Pencil, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -13,7 +14,6 @@ import { PageHeading } from "@/components/shared/page-heading";
 import { Skeleton } from "@/components/shared/skeleton";
 import { useTemplateList } from "@/features/templates/template-hooks";
 import { templateService } from "@/features/templates/template-service";
-import { getErrorMessage } from "@/lib/graphql-client";
 import { showErrorToast } from "@/lib/toast-notifications";
 import {
   Dialog,
@@ -28,9 +28,32 @@ import { templateQueryKeys } from "@/features/templates/template-hooks";
 import type { TemplateSummary } from "@/types/api";
 
 export default function TemplatesPage() {
-  const query = useTemplateList({ first: 20 });
+  return <Suspense fallback={<Skeleton className="h-48" />}><TemplatesFromUrl /></Suspense>;
+}
+
+function TemplatesFromUrl() {
+  const params = useSearchParams();
+  return <TemplateList key={params.toString()} initialSearch={(params.get("search") ?? "").slice(0, 100)} createOnOpen={params.get("create") === "1"} />;
+}
+
+function TemplateList({ initialSearch, createOnOpen }: { initialSearch: string; createOnOpen: boolean }) {
+  const [search, setSearch] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch.trim());
+  const [status, setStatus] = useState<TemplateSummary["status"] | "">("");
+  const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: "", cursors: [undefined] });
+  const filterKey = JSON.stringify([debouncedSearch, status]);
+  const cursors = paging.key === filterKey ? paging.cursors : [undefined];
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [search]);
+  const query = useTemplateList({ first: 12, after: cursors.at(-1), search: debouncedSearch || undefined, status: status || undefined });
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(createOnOpen);
+  const invalidateLists = () => Promise.all([
+    queryClient.invalidateQueries({ queryKey: templateQueryKeys.all }),
+    queryClient.invalidateQueries({ queryKey: ["envelopes", "overview"] }),
+  ]);
   const [name, setName] = useState("");
   const [subject, setSubject] = useState("");
   const [description, setDescription] = useState("");
@@ -70,7 +93,7 @@ export default function TemplatesPage() {
       setDescription("");
       setMessage("");
       setSigningMode("SEQUENTIAL");
-      await queryClient.invalidateQueries({ queryKey: templateQueryKeys.all });
+      await invalidateLists();
     },
     onError: showErrorToast,
   });
@@ -98,7 +121,7 @@ export default function TemplatesPage() {
       templateService.duplicate(template.id, `${template.name} copy`, crypto.randomUUID()),
     onSuccess: async () => {
       toast.success("Template duplicated as a draft.");
-      await queryClient.invalidateQueries({ queryKey: templateQueryKeys.all });
+      await invalidateLists();
     },
     onError: showErrorToast,
   });
@@ -110,7 +133,7 @@ export default function TemplatesPage() {
     onSuccess: async () => {
       setDeleteTarget(null);
       toast.success("Template deleted.");
-      await queryClient.invalidateQueries({ queryKey: templateQueryKeys.all });
+      await invalidateLists();
     },
     onError: showErrorToast,
   });
@@ -193,6 +216,19 @@ export default function TemplatesPage() {
         </Card>
       )}
 
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <label className="relative min-w-[min(100%,220px)] flex-1 sm:max-w-sm">
+          <span className="sr-only">Search templates</span>
+          <Search size={16} className="pointer-events-none absolute left-3 top-3 text-muted-foreground" />
+          <Input className="pl-9" type="search" value={search} maxLength={100} placeholder="Search templates" onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <label>
+          <span className="sr-only">Template status</span>
+          <select className="h-10 rounded-lg border bg-card px-3 text-sm" value={status} onChange={(event) => setStatus(event.target.value as TemplateSummary["status"] | "")}>
+            <option value="">All statuses</option><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option><option value="ARCHIVED">Archived</option>
+          </select>
+        </label>
+      </div>
       {query.isLoading && (
         <div className="grid gap-4 md:grid-cols-2">
           <Skeleton className="h-32 rounded-2xl" />
@@ -200,13 +236,14 @@ export default function TemplatesPage() {
         </div>
       )}
       {query.isError && (
-        <Card><div className="p-5 text-sm text-destructive">{getErrorMessage(query.error)}</div></Card>
+        <Card><div className="flex flex-wrap items-center justify-between gap-3 p-5 text-sm"><p role="alert" className="text-destructive">Could not load templates.</p><Button size="sm" variant="outline" onClick={() => void query.refetch()}>Retry</Button></div></Card>
       )}
       {query.isSuccess && query.data.items.length === 0 && (
         <EmptyState
           icon={FolderOpen}
-          title="No templates yet"
-          description="Create a reusable template. Recipient identities and envelopes remain independent."
+          title={search || status ? "No templates found" : "No templates yet"}
+          description={search || status ? "Try a different search or clear the filters." : "Create a reusable template for your next agreement."}
+          action={search || status ? <Button size="sm" variant="outline" onClick={() => { setSearch(""); setDebouncedSearch(""); setStatus(""); }}>Clear filters</Button> : <Button size="sm" onClick={() => setOpen(true)}>Create template</Button>}
         />
       )}
       {query.isSuccess && query.data.items.length > 0 && (
@@ -215,7 +252,7 @@ export default function TemplatesPage() {
             <Card key={template.id}>
               <CardHeader className="px-4 py-3.5 sm:px-5">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0 wrap-anywhere">
                     <CardTitle className="text-base">{template.name}</CardTitle>
                     <p className="mt-1 text-sm text-muted-foreground">{template.subject}</p>
                   </div>
@@ -275,11 +312,21 @@ export default function TemplatesPage() {
         </div>
       )}
 
+      {query.data && (cursors.length > 1 || query.data.pageInfo.hasNextPage) && (
+        <nav aria-label="Template pages" className="mt-4 flex items-center justify-end gap-2 text-sm">
+          <Button size="icon" variant="outline" aria-label="Previous page" disabled={cursors.length === 1 || query.isFetching} onClick={() => setPaging({ key: filterKey, cursors: cursors.slice(0, -1) })}><ChevronLeft size={17} /></Button>
+          <span aria-live="polite">Page {cursors.length}</span>
+          <Button size="icon" variant="outline" aria-label="Next page" disabled={!query.data.pageInfo.hasNextPage || query.isFetching} onClick={() => {
+            const cursor = query.data.pageInfo.endCursor;
+            if (cursor) setPaging({ key: filterKey, cursors: [...cursors, cursor] });
+          }}><ChevronRight size={17} /></Button>
+        </nav>
+      )}
       <Dialog open={Boolean(editing)} onOpenChange={(isOpen) => { if (!isOpen) setEditing(null); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Edit template details</DialogTitle>
-            <DialogDescription>Metadata only. The API does not provide template document, recipient or field editing operations.</DialogDescription>
+            <DialogDescription>Update the template’s name, invitation and signing order.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <label className="grid gap-2 text-sm font-medium">Name

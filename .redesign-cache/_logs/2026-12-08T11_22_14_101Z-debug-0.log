@@ -1,0 +1,759 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.17.0
+2 info using node@v24.19.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:D:\Code-Teck\Projects\Zep-Dot\dev-client\.npmrc
+5 silly config load:file:C:\Users\hasee\.npmrc
+6 silly config load:file:C:\Users\hasee\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install @radix-ui/react-tabs @radix-ui/react-accordion @radix-ui/react-navigation-menu recharts
+8 verbose argv "install" "@radix-ui/react-tabs" "@radix-ui/react-accordion" "@radix-ui/react-navigation-menu" "recharts" "--cache" ".redesign-cache" "--no-audit" "--no-fund"
+9 verbose logfile logs-max:10 dir:D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\_logs\2026-12-08T11_22_14_101Z-
+10 verbose logfile D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\_logs\2026-12-08T11_22_14_101Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+13 silly idealTree buildDeps
+14 silly fetch manifest @radix-ui/react-tabs@*
+15 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-tabs cache-miss
+16 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-tabs 1320ms (cache miss)
+17 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-tabs set size:undefined disposed:false
+18 silly fetch manifest @types/react@^19
+19 silly packumentCache full:https://registry.npmjs.org/@types%2freact cache-miss
+20 http fetch GET 200 https://registry.npmjs.org/@types%2freact 457ms (cache miss)
+21 silly packumentCache full:https://registry.npmjs.org/@types%2freact set size:undefined disposed:false
+22 silly fetch manifest @types/react-dom@^19
+23 silly packumentCache full:https://registry.npmjs.org/@types%2freact-dom cache-miss
+24 http fetch GET 200 https://registry.npmjs.org/@types%2freact-dom 185ms (cache miss)
+25 silly packumentCache full:https://registry.npmjs.org/@types%2freact-dom set size:undefined disposed:false
+26 silly fetch manifest react@19.3.0
+27 silly packumentCache full:https://registry.npmjs.org/react cache-miss
+28 http fetch GET 200 https://registry.npmjs.org/react 500ms (cache miss)
+29 silly packumentCache full:https://registry.npmjs.org/react set size:undefined disposed:false
+30 silly fetch manifest react-dom@19.3.0
+31 silly packumentCache full:https://registry.npmjs.org/react-dom cache-miss
+32 http fetch GET 200 https://registry.npmjs.org/react-dom 438ms (cache miss)
+33 silly packumentCache full:https://registry.npmjs.org/react-dom set size:undefined disposed:false
+34 silly fetch manifest @radix-ui/react-accordion@*
+35 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-accordion cache-miss
+36 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-accordion 213ms (cache miss)
+37 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-accordion set size:undefined disposed:false
+38 silly fetch manifest @radix-ui/react-navigation-menu@*
+39 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-navigation-menu cache-miss
+40 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-navigation-menu 226ms (cache miss)
+41 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-navigation-menu set size:undefined disposed:false
+42 silly fetch manifest recharts@*
+43 silly packumentCache full:https://registry.npmjs.org/recharts cache-miss
+44 http fetch GET 200 https://registry.npmjs.org/recharts 228ms (cache miss)
+45 silly packumentCache full:https://registry.npmjs.org/recharts set size:undefined disposed:false
+46 silly fetch manifest react-is@^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+47 silly packumentCache full:https://registry.npmjs.org/react-is cache-miss
+48 http fetch GET 200 https://registry.npmjs.org/react-is 402ms (cache miss)
+49 silly packumentCache full:https://registry.npmjs.org/react-is set size:undefined disposed:false
+50 silly placeDep ROOT @radix-ui/react-accordion@1.3.4 OK for: zep-docx-dev-client@0.1.0 want: *
+51 silly placeDep ROOT @radix-ui/react-navigation-menu@1.4.4 OK for: zep-docx-dev-client@0.1.0 want: *
+52 silly placeDep ROOT @radix-ui/react-tabs@1.2.4 OK for: zep-docx-dev-client@0.1.0 want: *
+53 silly placeDep ROOT recharts@3.11.3 OK for: zep-docx-dev-client@0.1.0 want: *
+54 silly fetch manifest @radix-ui/utils@0.0.5
+55 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2futils cache-miss
+56 silly fetch manifest @radix-ui/react-id@1.1.6
+57 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-id cache-miss
+58 silly fetch manifest @radix-ui/react-context@1.3.2
+59 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-context cache-miss
+60 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2futils 356ms (cache miss)
+61 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2futils set size:undefined disposed:false
+62 silly fetch manifest @radix-ui/react-direction@1.2.2
+63 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-direction cache-miss
+64 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-direction 181ms (cache miss)
+65 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-direction set size:undefined disposed:false
+66 silly fetch manifest @radix-ui/react-primitive@2.2.3
+67 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-primitive cache-miss
+68 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-context 679ms (cache miss)
+69 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-context set size:undefined disposed:false
+70 silly fetch manifest @radix-ui/react-collection@1.2.3
+71 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-collection cache-miss
+72 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-id 704ms (cache miss)
+73 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-id set size:undefined disposed:false
+74 silly fetch manifest @radix-ui/react-collapsible@1.2.4
+75 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-collapsible cache-miss
+76 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-primitive 201ms (cache miss)
+77 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-primitive set size:undefined disposed:false
+78 silly fetch manifest @radix-ui/react-compose-refs@1.1.7
+79 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-compose-refs cache-miss
+80 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-compose-refs 179ms (cache miss)
+81 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-compose-refs set size:undefined disposed:false
+82 silly fetch manifest @radix-ui/react-use-controllable-state@1.3.3
+83 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-controllable-state cache-miss
+84 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-collection 386ms (cache miss)
+85 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-collection set size:undefined disposed:false
+86 silly fetch manifest @radix-ui/react-slot@1.5.3
+87 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-slot cache-miss
+88 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-collapsible 417ms (cache miss)
+89 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-collapsible set size:undefined disposed:false
+90 silly fetch manifest @radix-ui/react-presence@1.1.13
+91 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-presence cache-miss
+92 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-use-controllable-state 216ms (cache miss)
+93 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-controllable-state set size:undefined disposed:false
+94 silly fetch manifest @radix-ui/react-use-previous@1.1.6
+95 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-previous cache-miss
+96 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-slot 253ms (cache miss)
+97 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-slot set size:undefined disposed:false
+98 silly fetch manifest @radix-ui/react-visually-hidden@1.2.16
+99 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-visually-hidden cache-miss
+100 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-presence 222ms (cache miss)
+101 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-presence set size:undefined disposed:false
+102 silly fetch manifest @radix-ui/react-use-callback-ref@1.1.7
+103 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-callback-ref cache-miss
+104 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-use-previous 242ms (cache miss)
+105 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-previous set size:undefined disposed:false
+106 silly fetch manifest @radix-ui/react-dismissable-layer@1.2.4
+107 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-dismissable-layer cache-miss
+108 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-use-callback-ref 202ms (cache miss)
+109 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-callback-ref set size:undefined disposed:false
+110 silly fetch manifest @radix-ui/react-use-layout-effect@1.1.6
+111 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-layout-effect cache-miss
+112 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-visually-hidden 258ms (cache miss)
+113 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-visually-hidden set size:undefined disposed:false
+114 silly fetch manifest @radix-ui/react-roving-focus@1.2.4
+115 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-roving-focus cache-miss
+116 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-dismissable-layer 296ms (cache miss)
+117 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-dismissable-layer set size:undefined disposed:false
+118 silly fetch manifest immer@^11.1.8
+119 silly packumentCache full:https://registry.npmjs.org/immer cache-miss
+120 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-use-layout-effect 175ms (cache miss)
+121 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-layout-effect set size:undefined disposed:false
+122 silly fetch manifest reselect@5.2.0
+123 silly packumentCache full:https://registry.npmjs.org/reselect cache-miss
+124 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-roving-focus 273ms (cache miss)
+125 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-roving-focus set size:undefined disposed:false
+126 silly fetch manifest react-redux@8.x.x || 9.x.x
+127 silly packumentCache full:https://registry.npmjs.org/react-redux cache-miss
+128 http fetch GET 200 https://registry.npmjs.org/reselect 162ms (cache miss)
+129 silly packumentCache full:https://registry.npmjs.org/reselect set size:undefined disposed:false
+130 silly fetch manifest eventemitter3@^5.0.1
+131 silly packumentCache full:https://registry.npmjs.org/eventemitter3 cache-miss
+132 http fetch GET 200 https://registry.npmjs.org/immer 253ms (cache miss)
+133 silly packumentCache full:https://registry.npmjs.org/immer set size:undefined disposed:false
+134 silly fetch manifest victory-vendor@^38.1.1
+135 silly packumentCache full:https://registry.npmjs.org/victory-vendor cache-miss
+136 http fetch GET 200 https://registry.npmjs.org/eventemitter3 163ms (cache miss)
+137 silly packumentCache full:https://registry.npmjs.org/eventemitter3 set size:undefined disposed:false
+138 silly fetch manifest @reduxjs/toolkit@^1.9.0 || 2.x.x
+139 silly packumentCache full:https://registry.npmjs.org/@reduxjs%2ftoolkit cache-miss
+140 http fetch GET 200 https://registry.npmjs.org/react-redux 215ms (cache miss)
+141 silly packumentCache full:https://registry.npmjs.org/react-redux set size:undefined disposed:false
+142 silly fetch manifest decimal.js-light@^2.5.1
+143 silly packumentCache full:https://registry.npmjs.org/decimal.js-light cache-miss
+144 http fetch GET 200 https://registry.npmjs.org/victory-vendor 197ms (cache miss)
+145 silly packumentCache full:https://registry.npmjs.org/victory-vendor set size:undefined disposed:false
+146 silly fetch manifest use-sync-external-store@^1.2.2
+147 silly packumentCache full:https://registry.npmjs.org/use-sync-external-store cache-miss
+148 http fetch GET 200 https://registry.npmjs.org/@reduxjs%2ftoolkit 190ms (cache miss)
+149 silly packumentCache full:https://registry.npmjs.org/@reduxjs%2ftoolkit set size:undefined disposed:false
+150 http fetch GET 200 https://registry.npmjs.org/decimal.js-light 172ms (cache miss)
+151 silly packumentCache full:https://registry.npmjs.org/decimal.js-light set size:undefined disposed:false
+152 http fetch GET 200 https://registry.npmjs.org/use-sync-external-store 587ms (cache miss)
+153 silly packumentCache full:https://registry.npmjs.org/use-sync-external-store set size:undefined disposed:false
+154 silly fetch manifest @types/react@*
+155 silly packumentCache full:https://registry.npmjs.org/@types%2freact cache-miss
+156 http cache https://registry.npmjs.org/@types%2freact 241ms (cache hit)
+157 silly packumentCache full:https://registry.npmjs.org/@types%2freact set size:2672183 disposed:false
+158 silly fetch manifest @types/react-dom@*
+159 silly packumentCache full:https://registry.npmjs.org/@types%2freact-dom cache-miss
+160 http cache https://registry.npmjs.org/@types%2freact-dom 57ms (cache hit)
+161 silly packumentCache full:https://registry.npmjs.org/@types%2freact-dom set size:444906 disposed:false
+162 silly fetch manifest react@^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
+163 silly packumentCache full:https://registry.npmjs.org/react cache-miss
+164 http cache https://registry.npmjs.org/react 94ms (cache hit)
+165 silly packumentCache full:https://registry.npmjs.org/react set size:7199443 disposed:false
+166 silly fetch manifest react-dom@^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc
+167 silly packumentCache full:https://registry.npmjs.org/react-dom cache-miss
+168 http cache https://registry.npmjs.org/react-dom 86ms (cache hit)
+169 silly packumentCache full:https://registry.npmjs.org/react-dom set size:9745155 disposed:false
+170 silly placeDep ROOT @radix-ui/react-collapsible@1.2.4 OK for: @radix-ui/react-accordion@1.3.4 want: 1.2.4
+171 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-collection@1.2.3 OK for: @radix-ui/react-accordion@1.3.4 want: 1.2.3
+172 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-compose-refs@1.1.7 OK for: @radix-ui/react-accordion@1.3.4 want: 1.1.7
+173 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-context@1.3.2 OK for: @radix-ui/react-accordion@1.3.4 want: 1.3.2
+174 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-direction@1.2.2 OK for: @radix-ui/react-accordion@1.3.4 want: 1.2.2
+175 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-id@1.1.6 OK for: @radix-ui/react-accordion@1.3.4 want: 1.1.6
+176 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-primitive@2.2.3 OK for: @radix-ui/react-accordion@1.3.4 want: 2.2.3
+177 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-use-controllable-state@1.3.3 OK for: @radix-ui/react-accordion@1.3.4 want: 1.3.3
+178 silly placeDep ROOT @radix-ui/utils@0.0.5 OK for: @radix-ui/react-accordion@1.3.4 want: 0.0.5
+179 silly fetch manifest @radix-ui/react-use-effect-event@0.0.7
+180 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-effect-event cache-miss
+181 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-use-effect-event 186ms (cache miss)
+182 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-effect-event set size:undefined disposed:false
+183 silly placeDep node_modules/@radix-ui/react-collapsible @radix-ui/react-compose-refs@1.1.7 OK for: @radix-ui/react-collapsible@1.2.4 want: 1.1.7
+184 silly placeDep node_modules/@radix-ui/react-collapsible @radix-ui/react-context@1.3.2 OK for: @radix-ui/react-collapsible@1.2.4 want: 1.3.2
+185 silly placeDep node_modules/@radix-ui/react-collapsible @radix-ui/react-id@1.1.6 OK for: @radix-ui/react-collapsible@1.2.4 want: 1.1.6
+186 silly placeDep node_modules/@radix-ui/react-collapsible @radix-ui/react-presence@1.1.13 OK for: @radix-ui/react-collapsible@1.2.4 want: 1.1.13
+187 silly placeDep node_modules/@radix-ui/react-collapsible @radix-ui/react-primitive@2.2.3 OK for: @radix-ui/react-collapsible@1.2.4 want: 2.2.3
+188 silly placeDep node_modules/@radix-ui/react-collapsible @radix-ui/react-use-controllable-state@1.3.3 OK for: @radix-ui/react-collapsible@1.2.4 want: 1.3.3
+189 silly placeDep node_modules/@radix-ui/react-collapsible @radix-ui/react-use-layout-effect@1.1.6 OK for: @radix-ui/react-collapsible@1.2.4 want: 1.1.6
+190 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-collection@1.2.3 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.2.3
+191 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-compose-refs@1.1.7 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.1.7
+192 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-context@1.3.2 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.3.2
+193 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-direction@1.2.2 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.2.2
+194 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-dismissable-layer@1.2.4 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.2.4
+195 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-id@1.1.6 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.1.6
+196 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-presence@1.1.13 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.1.13
+197 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-primitive@2.2.3 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 2.2.3
+198 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-slot@1.5.3 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.5.3
+199 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-use-callback-ref@1.1.7 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.1.7
+200 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-use-controllable-state@1.3.3 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.3.3
+201 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-use-layout-effect@1.1.6 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.1.6
+202 silly placeDep ROOT @radix-ui/react-use-previous@1.1.6 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.1.6
+203 silly placeDep ROOT @radix-ui/react-visually-hidden@1.2.16 OK for: @radix-ui/react-navigation-menu@1.4.4 want: 1.2.16
+204 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-context@1.3.2 OK for: @radix-ui/react-tabs@1.2.4 want: 1.3.2
+205 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-direction@1.2.2 OK for: @radix-ui/react-tabs@1.2.4 want: 1.2.2
+206 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-id@1.1.6 OK for: @radix-ui/react-tabs@1.2.4 want: 1.1.6
+207 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-presence@1.1.13 OK for: @radix-ui/react-tabs@1.2.4 want: 1.1.13
+208 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-primitive@2.2.3 OK for: @radix-ui/react-tabs@1.2.4 want: 2.2.3
+209 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-roving-focus@1.2.4 OK for: @radix-ui/react-tabs@1.2.4 want: 1.2.4
+210 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-use-controllable-state@1.3.3 OK for: @radix-ui/react-tabs@1.2.4 want: 1.3.3
+211 silly fetch manifest @radix-ui/react-use-is-hydrated@0.1.5
+212 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-is-hydrated cache-miss
+213 http fetch GET 200 https://registry.npmjs.org/@radix-ui%2freact-use-is-hydrated 262ms (cache miss)
+214 silly packumentCache full:https://registry.npmjs.org/@radix-ui%2freact-use-is-hydrated set size:undefined disposed:false
+215 silly placeDep node_modules/@radix-ui/react-visually-hidden @radix-ui/react-primitive@2.2.3 OK for: @radix-ui/react-visually-hidden@1.2.16 want: 2.2.3
+216 silly fetch manifest react@^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+217 silly packumentCache full:https://registry.npmjs.org/react cache-miss
+218 http cache https://registry.npmjs.org/react 142ms (cache hit)
+219 silly packumentCache full:https://registry.npmjs.org/react set size:7199443 disposed:false
+220 silly fetch manifest redux@^5.0.0
+221 silly packumentCache full:https://registry.npmjs.org/redux cache-miss
+222 http fetch GET 200 https://registry.npmjs.org/redux 211ms (cache miss)
+223 silly packumentCache full:https://registry.npmjs.org/redux set size:undefined disposed:false
+224 silly placeDep ROOT @reduxjs/toolkit@2.16.0 OK for: recharts@3.11.3 want: ^1.9.0 || 2.x.x
+225 silly placeDep ROOT decimal.js-light@2.5.1 OK for: recharts@3.11.3 want: ^2.5.1
+226 silly placeDep ROOT eventemitter3@5.0.4 OK for: recharts@3.11.3 want: ^5.0.1
+227 silly placeDep ROOT immer@11.2.14 OK for: recharts@3.11.3 want: ^11.1.8
+228 silly placeDep ROOT react-redux@9.3.1 OK for: recharts@3.11.3 want: 8.x.x || 9.x.x
+229 silly placeDep ROOT reselect@5.2.0 OK for: recharts@3.11.3 want: 5.2.0
+230 silly placeDep ROOT use-sync-external-store@1.7.0 OK for: recharts@3.11.3 want: ^1.2.2
+231 silly placeDep ROOT victory-vendor@38.1.1 OK for: recharts@3.11.3 want: ^38.1.1
+232 silly fetch manifest immer@^11.2.14
+233 silly packumentCache full:https://registry.npmjs.org/immer cache-miss
+234 silly fetch manifest redux@^5.0.1
+235 silly packumentCache full:https://registry.npmjs.org/redux cache-miss
+236 silly fetch manifest reselect@^5.1.0
+237 silly packumentCache full:https://registry.npmjs.org/reselect cache-miss
+238 http cache https://registry.npmjs.org/reselect 38ms (cache hit)
+239 silly packumentCache full:https://registry.npmjs.org/reselect set size:361939 disposed:false
+240 silly fetch manifest redux-thunk@^3.1.0
+241 silly packumentCache full:https://registry.npmjs.org/redux-thunk cache-miss
+242 http cache https://registry.npmjs.org/redux 73ms (cache hit)
+243 silly packumentCache full:https://registry.npmjs.org/redux set size:553833 disposed:false
+244 silly fetch manifest @standard-schema/spec@^1.0.0
+245 silly packumentCache full:https://registry.npmjs.org/@standard-schema%2fspec cache-miss
+246 http cache https://registry.npmjs.org/immer 99ms (cache hit)
+247 silly packumentCache full:https://registry.npmjs.org/immer set size:874886 disposed:false
+248 silly fetch manifest use-sync-external-store@^1.4.0
+249 silly packumentCache full:https://registry.npmjs.org/use-sync-external-store cache-miss
+250 http cache https://registry.npmjs.org/use-sync-external-store 69ms (cache hit)
+251 silly packumentCache full:https://registry.npmjs.org/use-sync-external-store set size:5260844 disposed:false
+252 silly fetch manifest @types/use-sync-external-store@^0.0.6
+253 silly packumentCache full:https://registry.npmjs.org/@types%2fuse-sync-external-store cache-miss
+254 http fetch GET 200 https://registry.npmjs.org/@standard-schema%2fspec 253ms (cache miss)
+255 silly packumentCache full:https://registry.npmjs.org/@standard-schema%2fspec set size:undefined disposed:false
+256 silly fetch manifest d3-ease@^3.0.1
+257 silly packumentCache full:https://registry.npmjs.org/d3-ease cache-miss
+258 http fetch GET 200 https://registry.npmjs.org/redux-thunk 291ms (cache miss)
+259 silly packumentCache full:https://registry.npmjs.org/redux-thunk set size:undefined disposed:false
+260 silly fetch manifest d3-time@^3.0.0
+261 silly packumentCache full:https://registry.npmjs.org/d3-time cache-miss
+262 http fetch GET 200 https://registry.npmjs.org/@types%2fuse-sync-external-store 216ms (cache miss)
+263 silly packumentCache full:https://registry.npmjs.org/@types%2fuse-sync-external-store set size:undefined disposed:false
+264 silly fetch manifest d3-array@^3.1.6
+265 silly packumentCache full:https://registry.npmjs.org/d3-array cache-miss
+266 http fetch GET 200 https://registry.npmjs.org/d3-ease 184ms (cache miss)
+267 silly packumentCache full:https://registry.npmjs.org/d3-ease set size:undefined disposed:false
+268 silly fetch manifest d3-scale@^4.0.2
+269 silly packumentCache full:https://registry.npmjs.org/d3-scale cache-miss
+270 http fetch GET 200 https://registry.npmjs.org/d3-time 208ms (cache miss)
+271 silly packumentCache full:https://registry.npmjs.org/d3-time set size:undefined disposed:false
+272 silly fetch manifest d3-shape@^3.1.0
+273 silly packumentCache full:https://registry.npmjs.org/d3-shape cache-miss
+274 http fetch GET 200 https://registry.npmjs.org/d3-scale 188ms (cache miss)
+275 silly packumentCache full:https://registry.npmjs.org/d3-scale set size:undefined disposed:false
+276 silly fetch manifest d3-timer@^3.0.1
+277 silly packumentCache full:https://registry.npmjs.org/d3-timer cache-miss
+278 http fetch GET 200 https://registry.npmjs.org/d3-array 766ms (cache miss)
+279 silly packumentCache full:https://registry.npmjs.org/d3-array set size:undefined disposed:false
+280 silly fetch manifest @types/d3-ease@^3.0.0
+281 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-ease cache-miss
+282 http fetch GET 200 https://registry.npmjs.org/d3-shape 762ms (cache miss)
+283 silly packumentCache full:https://registry.npmjs.org/d3-shape set size:undefined disposed:false
+284 silly fetch manifest @types/d3-time@^3.0.0
+285 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-time cache-miss
+286 http fetch GET 200 https://registry.npmjs.org/d3-timer 831ms (cache miss)
+287 silly packumentCache full:https://registry.npmjs.org/d3-timer set size:undefined disposed:false
+288 silly fetch manifest d3-interpolate@^3.0.1
+289 silly packumentCache full:https://registry.npmjs.org/d3-interpolate cache-miss
+290 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-ease 1175ms (cache miss)
+291 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-ease set size:undefined disposed:false
+292 silly fetch manifest @types/d3-array@^3.0.3
+293 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-array cache-miss
+294 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-time 1326ms (cache miss)
+295 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-time set size:undefined disposed:false
+296 silly fetch manifest @types/d3-scale@^4.0.2
+297 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-scale cache-miss
+298 http fetch GET 200 https://registry.npmjs.org/d3-interpolate 1458ms (cache miss)
+299 silly packumentCache full:https://registry.npmjs.org/d3-interpolate set size:undefined disposed:false
+300 silly fetch manifest @types/d3-shape@^3.1.0
+301 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-shape cache-miss
+302 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-array 1363ms (cache miss)
+303 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-array set size:undefined disposed:false
+304 silly fetch manifest @types/d3-timer@^3.0.0
+305 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-timer cache-miss
+306 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-scale 1254ms (cache miss)
+307 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-scale set size:undefined disposed:false
+308 silly fetch manifest @types/d3-interpolate@^3.0.1
+309 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-interpolate cache-miss
+310 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-shape 1055ms (cache miss)
+311 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-shape set size:undefined disposed:false
+312 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-timer 418ms (cache miss)
+313 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-timer set size:undefined disposed:false
+314 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-interpolate 390ms (cache miss)
+315 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-interpolate set size:undefined disposed:false
+316 silly placeDep ROOT @standard-schema/spec@1.1.0 OK for: @reduxjs/toolkit@2.16.0 want: ^1.0.0
+317 silly placeDep ROOT redux@5.0.1 OK for: @reduxjs/toolkit@2.16.0 want: ^5.0.1
+318 silly placeDep ROOT redux-thunk@3.1.0 OK for: @reduxjs/toolkit@2.16.0 want: ^3.1.0
+319 silly placeDep ROOT @types/use-sync-external-store@0.0.6 OK for: react-redux@9.3.1 want: ^0.0.6
+320 silly placeDep ROOT @types/d3-array@3.2.2 OK for: victory-vendor@38.1.1 want: ^3.0.3
+321 silly placeDep ROOT @types/d3-ease@3.0.2 OK for: victory-vendor@38.1.1 want: ^3.0.0
+322 silly placeDep ROOT @types/d3-interpolate@3.0.4 OK for: victory-vendor@38.1.1 want: ^3.0.1
+323 silly placeDep ROOT @types/d3-scale@4.0.9 OK for: victory-vendor@38.1.1 want: ^4.0.2
+324 silly placeDep ROOT @types/d3-shape@3.2.0 OK for: victory-vendor@38.1.1 want: ^3.1.0
+325 silly placeDep ROOT @types/d3-time@3.0.4 OK for: victory-vendor@38.1.1 want: ^3.0.0
+326 silly placeDep ROOT @types/d3-timer@3.0.2 OK for: victory-vendor@38.1.1 want: ^3.0.0
+327 silly placeDep ROOT d3-array@3.2.5 OK for: victory-vendor@38.1.1 want: ^3.1.6
+328 silly placeDep ROOT d3-ease@3.0.2 OK for: victory-vendor@38.1.1 want: ^3.0.1
+329 silly placeDep ROOT d3-interpolate@3.0.2 OK for: victory-vendor@38.1.1 want: ^3.0.1
+330 silly placeDep ROOT d3-scale@4.0.3 OK for: victory-vendor@38.1.1 want: ^4.0.2
+331 silly placeDep ROOT d3-shape@3.2.1 OK for: victory-vendor@38.1.1 want: ^3.1.0
+332 silly placeDep ROOT d3-time@3.1.1 OK for: victory-vendor@38.1.1 want: ^3.0.0
+333 silly placeDep ROOT d3-timer@3.0.2 OK for: victory-vendor@38.1.1 want: ^3.0.1
+334 silly fetch manifest @types/d3-color@*
+335 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-color cache-miss
+336 silly fetch manifest @types/d3-time@*
+337 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-time cache-miss
+338 silly fetch manifest @types/d3-path@*
+339 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-path cache-miss
+340 http cache https://registry.npmjs.org/@types%2fd3-time 64ms (cache hit)
+341 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-time set size:52684 disposed:false
+342 silly fetch manifest internmap@1 - 2
+343 silly packumentCache full:https://registry.npmjs.org/internmap cache-miss
+344 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-color 180ms (cache miss)
+345 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-color set size:undefined disposed:false
+346 silly fetch manifest d3-color@1 - 3
+347 silly packumentCache full:https://registry.npmjs.org/d3-color cache-miss
+348 http fetch GET 200 https://registry.npmjs.org/@types%2fd3-path 221ms (cache miss)
+349 silly packumentCache full:https://registry.npmjs.org/@types%2fd3-path set size:undefined disposed:false
+350 silly fetch manifest d3-time@2.1.1 - 3
+351 silly packumentCache full:https://registry.npmjs.org/d3-time cache-miss
+352 http cache https://registry.npmjs.org/d3-time 15ms (cache hit)
+353 silly packumentCache full:https://registry.npmjs.org/d3-time set size:98657 disposed:false
+354 silly fetch manifest d3-format@1 - 3
+355 silly packumentCache full:https://registry.npmjs.org/d3-format cache-miss
+356 http fetch GET 200 https://registry.npmjs.org/internmap 179ms (cache miss)
+357 silly packumentCache full:https://registry.npmjs.org/internmap set size:undefined disposed:false
+358 silly fetch manifest d3-time-format@2 - 4
+359 silly packumentCache full:https://registry.npmjs.org/d3-time-format cache-miss
+360 http fetch GET 200 https://registry.npmjs.org/d3-color 169ms (cache miss)
+361 silly packumentCache full:https://registry.npmjs.org/d3-color set size:undefined disposed:false
+362 silly fetch manifest d3-path@^3.1.1
+363 silly packumentCache full:https://registry.npmjs.org/d3-path cache-miss
+364 http fetch GET 200 https://registry.npmjs.org/d3-format 193ms (cache miss)
+365 silly packumentCache full:https://registry.npmjs.org/d3-format set size:undefined disposed:false
+366 http fetch GET 200 https://registry.npmjs.org/d3-time-format 191ms (cache miss)
+367 silly packumentCache full:https://registry.npmjs.org/d3-time-format set size:undefined disposed:false
+368 http fetch GET 200 https://registry.npmjs.org/d3-path 167ms (cache miss)
+369 silly packumentCache full:https://registry.npmjs.org/d3-path set size:undefined disposed:false
+370 silly placeDep ROOT @types/d3-color@3.1.3 OK for: @types/d3-interpolate@3.0.4 want: *
+371 silly placeDep ROOT @types/d3-path@3.1.1 OK for: @types/d3-shape@3.2.0 want: *
+372 silly placeDep ROOT internmap@2.0.3 OK for: d3-array@3.2.5 want: 1 - 2
+373 silly placeDep ROOT d3-color@3.1.1 OK for: d3-interpolate@3.0.2 want: 1 - 3
+374 silly placeDep ROOT d3-format@3.1.3 OK for: d3-scale@4.0.3 want: 1 - 3
+375 silly placeDep ROOT d3-time-format@4.1.1 OK for: d3-scale@4.0.3 want: 2 - 4
+376 silly placeDep ROOT d3-path@3.1.1 OK for: d3-shape@3.2.1 want: ^3.1.1
+377 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-slot@1.5.3 OK for: @radix-ui/react-collection@1.2.3 want: 1.5.3
+378 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-use-layout-effect@1.1.6 OK for: @radix-ui/react-collection@1.2.3 want: 1.1.6
+379 silly placeDep node_modules/@radix-ui/react-accordion @radix-ui/react-use-effect-event@0.0.7 OK for: @radix-ui/react-use-controllable-state@1.3.3 want: 0.0.7
+380 silly placeDep node_modules/@radix-ui/react-collapsible @radix-ui/react-slot@1.5.3 OK for: @radix-ui/react-primitive@2.2.3 want: 1.5.3
+381 silly placeDep node_modules/@radix-ui/react-collapsible @radix-ui/react-use-effect-event@0.0.7 OK for: @radix-ui/react-use-controllable-state@1.3.3 want: 0.0.7
+382 silly placeDep node_modules/@radix-ui/react-navigation-menu @radix-ui/react-use-effect-event@0.0.7 OK for: @radix-ui/react-dismissable-layer@1.2.4 want: 0.0.7
+383 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-use-layout-effect@1.1.6 OK for: @radix-ui/react-id@1.1.6 want: 1.1.6
+384 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-slot@1.5.3 OK for: @radix-ui/react-primitive@2.2.3 want: 1.5.3
+385 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-collection@1.2.3 OK for: @radix-ui/react-roving-focus@1.2.4 want: 1.2.3
+386 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-compose-refs@1.1.7 OK for: @radix-ui/react-roving-focus@1.2.4 want: 1.1.7
+387 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-use-callback-ref@1.1.7 OK for: @radix-ui/react-roving-focus@1.2.4 want: 1.1.7
+388 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-use-is-hydrated@0.1.5 OK for: @radix-ui/react-roving-focus@1.2.4 want: 0.1.5
+389 silly placeDep node_modules/@radix-ui/react-tabs @radix-ui/react-use-effect-event@0.0.7 OK for: @radix-ui/react-use-controllable-state@1.3.3 want: 0.0.7
+390 silly placeDep node_modules/@radix-ui/react-visually-hidden @radix-ui/react-slot@1.5.3 OK for: @radix-ui/react-primitive@2.2.3 want: 1.5.3
+391 silly placeDep node_modules/@radix-ui/react-visually-hidden @radix-ui/react-compose-refs@1.1.7 OK for: @radix-ui/react-slot@1.5.3 want: 1.1.7
+392 silly reify moves {}
+393 http cache d3-time-format@https://registry.npmjs.org/d3-time-format/-/d3-time-format-4.1.1.tgz 0ms (cache hit)
+394 http cache d3-path@https://registry.npmjs.org/d3-path/-/d3-path-3.1.1.tgz 0ms (cache hit)
+395 http cache d3-format@https://registry.npmjs.org/d3-format/-/d3-format-3.1.3.tgz 0ms (cache hit)
+396 http cache d3-color@https://registry.npmjs.org/d3-color/-/d3-color-3.1.1.tgz 0ms (cache hit)
+397 http cache internmap@https://registry.npmjs.org/internmap/-/internmap-2.0.3.tgz 1ms (cache hit)
+398 http cache @types/d3-path@https://registry.npmjs.org/@types/d3-path/-/d3-path-3.1.1.tgz 0ms (cache hit)
+399 http cache @types/d3-color@https://registry.npmjs.org/@types/d3-color/-/d3-color-3.1.3.tgz 0ms (cache hit)
+400 http cache d3-timer@https://registry.npmjs.org/d3-timer/-/d3-timer-3.0.2.tgz 0ms (cache hit)
+401 http cache d3-time@https://registry.npmjs.org/d3-time/-/d3-time-3.1.1.tgz 1ms (cache hit)
+402 http cache d3-shape@https://registry.npmjs.org/d3-shape/-/d3-shape-3.2.1.tgz 0ms (cache hit)
+403 http cache d3-scale@https://registry.npmjs.org/d3-scale/-/d3-scale-4.0.3.tgz 0ms (cache hit)
+404 http cache d3-ease@https://registry.npmjs.org/d3-ease/-/d3-ease-3.0.2.tgz 0ms (cache hit)
+405 http cache d3-interpolate@https://registry.npmjs.org/d3-interpolate/-/d3-interpolate-3.0.2.tgz 1ms (cache hit)
+406 http cache d3-array@https://registry.npmjs.org/d3-array/-/d3-array-3.2.5.tgz 1ms (cache hit)
+407 http cache @types/d3-timer@https://registry.npmjs.org/@types/d3-timer/-/d3-timer-3.0.2.tgz 0ms (cache hit)
+408 http cache @types/d3-shape@https://registry.npmjs.org/@types/d3-shape/-/d3-shape-3.2.0.tgz 0ms (cache hit)
+409 http cache @types/d3-time@https://registry.npmjs.org/@types/d3-time/-/d3-time-3.0.4.tgz 0ms (cache hit)
+410 http cache @types/d3-scale@https://registry.npmjs.org/@types/d3-scale/-/d3-scale-4.0.9.tgz 0ms (cache hit)
+411 http cache @types/d3-ease@https://registry.npmjs.org/@types/d3-ease/-/d3-ease-3.0.2.tgz 0ms (cache hit)
+412 http cache @types/d3-interpolate@https://registry.npmjs.org/@types/d3-interpolate/-/d3-interpolate-3.0.4.tgz 0ms (cache hit)
+413 http cache @types/d3-array@https://registry.npmjs.org/@types/d3-array/-/d3-array-3.2.2.tgz 0ms (cache hit)
+414 http cache @types/use-sync-external-store@https://registry.npmjs.org/@types/use-sync-external-store/-/use-sync-external-store-0.0.6.tgz 0ms (cache hit)
+415 http cache redux-thunk@https://registry.npmjs.org/redux-thunk/-/redux-thunk-3.1.0.tgz 0ms (cache hit)
+416 http cache redux@https://registry.npmjs.org/redux/-/redux-5.0.1.tgz 0ms (cache hit)
+417 http cache use-sync-external-store@https://registry.npmjs.org/use-sync-external-store/-/use-sync-external-store-1.7.0.tgz 0ms (cache hit)
+418 http cache victory-vendor@https://registry.npmjs.org/victory-vendor/-/victory-vendor-38.1.1.tgz 0ms (cache hit)
+419 http cache reselect@https://registry.npmjs.org/reselect/-/reselect-5.2.0.tgz 0ms (cache hit)
+420 http cache react-redux@https://registry.npmjs.org/react-redux/-/react-redux-9.3.1.tgz 0ms (cache hit)
+421 http cache @standard-schema/spec@https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz 0ms (cache hit)
+422 http cache immer@https://registry.npmjs.org/immer/-/immer-11.2.14.tgz 0ms (cache hit)
+423 http cache eventemitter3@https://registry.npmjs.org/eventemitter3/-/eventemitter3-5.0.4.tgz 0ms (cache hit)
+424 http cache decimal.js-light@https://registry.npmjs.org/decimal.js-light/-/decimal.js-light-2.5.1.tgz 0ms (cache hit)
+425 http cache @reduxjs/toolkit@https://registry.npmjs.org/@reduxjs/toolkit/-/toolkit-2.16.0.tgz 1ms (cache hit)
+426 http cache @radix-ui/react-visually-hidden@https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.16.tgz 0ms (cache hit)
+427 http cache @radix-ui/react-use-previous@https://registry.npmjs.org/@radix-ui/react-use-previous/-/react-use-previous-1.1.6.tgz 0ms (cache hit)
+428 http cache @radix-ui/utils@https://registry.npmjs.org/@radix-ui/utils/-/utils-0.0.5.tgz 0ms (cache hit)
+429 http cache @radix-ui/react-collapsible@https://registry.npmjs.org/@radix-ui/react-collapsible/-/react-collapsible-1.2.4.tgz 0ms (cache hit)
+430 http cache recharts@https://registry.npmjs.org/recharts/-/recharts-3.11.3.tgz 0ms (cache hit)
+431 http cache @radix-ui/react-tabs@https://registry.npmjs.org/@radix-ui/react-tabs/-/react-tabs-1.2.4.tgz 0ms (cache hit)
+432 http cache @radix-ui/react-navigation-menu@https://registry.npmjs.org/@radix-ui/react-navigation-menu/-/react-navigation-menu-1.4.4.tgz 0ms (cache hit)
+433 http cache @radix-ui/react-accordion@https://registry.npmjs.org/@radix-ui/react-accordion/-/react-accordion-1.3.4.tgz 0ms (cache hit)
+434 http cache @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 0ms (cache hit)
+435 http cache @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 0ms (cache hit)
+436 http cache @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 1ms (cache hit)
+437 http cache @radix-ui/react-use-effect-event@https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz 0ms (cache hit)
+438 http cache @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 0ms (cache hit)
+439 http cache @radix-ui/react-use-layout-effect@https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz 1ms (cache hit)
+440 http cache @radix-ui/react-use-controllable-state@https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz 1ms (cache hit)
+441 http cache @radix-ui/react-presence@https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz 0ms (cache hit)
+442 http cache @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 0ms (cache hit)
+443 http cache @radix-ui/react-id@https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz 0ms (cache hit)
+444 http cache @radix-ui/react-context@https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz 0ms (cache hit)
+445 http cache @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 0ms (cache hit)
+446 http cache @radix-ui/react-use-effect-event@https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz 0ms (cache hit)
+447 http cache @radix-ui/react-use-callback-ref@https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.7.tgz 0ms (cache hit)
+448 http cache @radix-ui/react-use-is-hydrated@https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.5.tgz 0ms (cache hit)
+449 http cache @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 0ms (cache hit)
+450 http cache @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 0ms (cache hit)
+451 http cache @radix-ui/react-collection@https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz 0ms (cache hit)
+452 http cache @radix-ui/react-use-layout-effect@https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz 0ms (cache hit)
+453 http cache @radix-ui/react-use-controllable-state@https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz 0ms (cache hit)
+454 http cache @radix-ui/react-roving-focus@https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.4.tgz 0ms (cache hit)
+455 http cache @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 0ms (cache hit)
+456 http cache @radix-ui/react-presence@https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz 0ms (cache hit)
+457 http cache @radix-ui/react-id@https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz 0ms (cache hit)
+458 http cache @radix-ui/react-direction@https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz 0ms (cache hit)
+459 http cache @radix-ui/react-context@https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz 0ms (cache hit)
+460 http cache @radix-ui/react-use-effect-event@https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz 0ms (cache hit)
+461 http cache @radix-ui/react-use-layout-effect@https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz 0ms (cache hit)
+462 http cache @radix-ui/react-use-controllable-state@https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz 0ms (cache hit)
+463 http cache @radix-ui/react-use-callback-ref@https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.7.tgz 0ms (cache hit)
+464 http cache @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 0ms (cache hit)
+465 http cache @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 0ms (cache hit)
+466 http cache @radix-ui/react-presence@https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz 0ms (cache hit)
+467 http cache @radix-ui/react-id@https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz 0ms (cache hit)
+468 http cache @radix-ui/react-dismissable-layer@https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.4.tgz 0ms (cache hit)
+469 http cache @radix-ui/react-context@https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz 0ms (cache hit)
+470 http cache @radix-ui/react-direction@https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz 0ms (cache hit)
+471 http cache @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 0ms (cache hit)
+472 http cache @radix-ui/react-collection@https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz 0ms (cache hit)
+473 http cache @radix-ui/react-use-effect-event@https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz 0ms (cache hit)
+474 http cache @radix-ui/react-use-layout-effect@https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz 0ms (cache hit)
+475 http cache @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 0ms (cache hit)
+476 http cache @radix-ui/react-use-controllable-state@https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz 0ms (cache hit)
+477 http cache @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 0ms (cache hit)
+478 http cache @radix-ui/react-id@https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz 0ms (cache hit)
+479 http cache @radix-ui/react-direction@https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz 0ms (cache hit)
+480 http cache @radix-ui/react-context@https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz 0ms (cache hit)
+481 http cache @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 0ms (cache hit)
+482 http cache @radix-ui/react-collection@https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz 0ms (cache hit)
+483 silly tarball no local data for d3-time-format@https://registry.npmjs.org/d3-time-format/-/d3-time-format-4.1.1.tgz. Extracting by manifest.
+484 silly tarball no local data for d3-path@https://registry.npmjs.org/d3-path/-/d3-path-3.1.1.tgz. Extracting by manifest.
+485 silly tarball no local data for d3-format@https://registry.npmjs.org/d3-format/-/d3-format-3.1.3.tgz. Extracting by manifest.
+486 silly tarball no local data for d3-color@https://registry.npmjs.org/d3-color/-/d3-color-3.1.1.tgz. Extracting by manifest.
+487 silly tarball no local data for internmap@https://registry.npmjs.org/internmap/-/internmap-2.0.3.tgz. Extracting by manifest.
+488 silly tarball no local data for @types/d3-path@https://registry.npmjs.org/@types/d3-path/-/d3-path-3.1.1.tgz. Extracting by manifest.
+489 silly tarball no local data for @types/d3-color@https://registry.npmjs.org/@types/d3-color/-/d3-color-3.1.3.tgz. Extracting by manifest.
+490 silly tarball no local data for d3-timer@https://registry.npmjs.org/d3-timer/-/d3-timer-3.0.2.tgz. Extracting by manifest.
+491 silly tarball no local data for d3-time@https://registry.npmjs.org/d3-time/-/d3-time-3.1.1.tgz. Extracting by manifest.
+492 silly tarball no local data for d3-shape@https://registry.npmjs.org/d3-shape/-/d3-shape-3.2.1.tgz. Extracting by manifest.
+493 silly tarball no local data for d3-scale@https://registry.npmjs.org/d3-scale/-/d3-scale-4.0.3.tgz. Extracting by manifest.
+494 silly tarball no local data for d3-ease@https://registry.npmjs.org/d3-ease/-/d3-ease-3.0.2.tgz. Extracting by manifest.
+495 silly tarball no local data for d3-interpolate@https://registry.npmjs.org/d3-interpolate/-/d3-interpolate-3.0.2.tgz. Extracting by manifest.
+496 silly tarball no local data for d3-array@https://registry.npmjs.org/d3-array/-/d3-array-3.2.5.tgz. Extracting by manifest.
+497 silly tarball no local data for @types/d3-timer@https://registry.npmjs.org/@types/d3-timer/-/d3-timer-3.0.2.tgz. Extracting by manifest.
+498 silly tarball no local data for @types/d3-shape@https://registry.npmjs.org/@types/d3-shape/-/d3-shape-3.2.0.tgz. Extracting by manifest.
+499 silly tarball no local data for @types/d3-time@https://registry.npmjs.org/@types/d3-time/-/d3-time-3.0.4.tgz. Extracting by manifest.
+500 silly tarball no local data for @types/d3-scale@https://registry.npmjs.org/@types/d3-scale/-/d3-scale-4.0.9.tgz. Extracting by manifest.
+501 silly tarball no local data for @types/d3-ease@https://registry.npmjs.org/@types/d3-ease/-/d3-ease-3.0.2.tgz. Extracting by manifest.
+502 silly tarball no local data for @types/d3-interpolate@https://registry.npmjs.org/@types/d3-interpolate/-/d3-interpolate-3.0.4.tgz. Extracting by manifest.
+503 silly tarball no local data for @types/d3-array@https://registry.npmjs.org/@types/d3-array/-/d3-array-3.2.2.tgz. Extracting by manifest.
+504 silly tarball no local data for @types/use-sync-external-store@https://registry.npmjs.org/@types/use-sync-external-store/-/use-sync-external-store-0.0.6.tgz. Extracting by manifest.
+505 silly tarball no local data for redux-thunk@https://registry.npmjs.org/redux-thunk/-/redux-thunk-3.1.0.tgz. Extracting by manifest.
+506 silly tarball no local data for redux@https://registry.npmjs.org/redux/-/redux-5.0.1.tgz. Extracting by manifest.
+507 silly tarball no local data for use-sync-external-store@https://registry.npmjs.org/use-sync-external-store/-/use-sync-external-store-1.7.0.tgz. Extracting by manifest.
+508 silly tarball no local data for victory-vendor@https://registry.npmjs.org/victory-vendor/-/victory-vendor-38.1.1.tgz. Extracting by manifest.
+509 silly tarball no local data for reselect@https://registry.npmjs.org/reselect/-/reselect-5.2.0.tgz. Extracting by manifest.
+510 silly tarball no local data for react-redux@https://registry.npmjs.org/react-redux/-/react-redux-9.3.1.tgz. Extracting by manifest.
+511 silly tarball no local data for @standard-schema/spec@https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz. Extracting by manifest.
+512 silly tarball no local data for immer@https://registry.npmjs.org/immer/-/immer-11.2.14.tgz. Extracting by manifest.
+513 silly tarball no local data for eventemitter3@https://registry.npmjs.org/eventemitter3/-/eventemitter3-5.0.4.tgz. Extracting by manifest.
+514 silly tarball no local data for decimal.js-light@https://registry.npmjs.org/decimal.js-light/-/decimal.js-light-2.5.1.tgz. Extracting by manifest.
+515 silly tarball no local data for @reduxjs/toolkit@https://registry.npmjs.org/@reduxjs/toolkit/-/toolkit-2.16.0.tgz. Extracting by manifest.
+516 silly tarball no local data for @radix-ui/react-visually-hidden@https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.16.tgz. Extracting by manifest.
+517 silly tarball no local data for @radix-ui/react-use-previous@https://registry.npmjs.org/@radix-ui/react-use-previous/-/react-use-previous-1.1.6.tgz. Extracting by manifest.
+518 silly tarball no local data for @radix-ui/utils@https://registry.npmjs.org/@radix-ui/utils/-/utils-0.0.5.tgz. Extracting by manifest.
+519 silly tarball no local data for @radix-ui/react-collapsible@https://registry.npmjs.org/@radix-ui/react-collapsible/-/react-collapsible-1.2.4.tgz. Extracting by manifest.
+520 silly tarball no local data for recharts@https://registry.npmjs.org/recharts/-/recharts-3.11.3.tgz. Extracting by manifest.
+521 silly tarball no local data for @radix-ui/react-tabs@https://registry.npmjs.org/@radix-ui/react-tabs/-/react-tabs-1.2.4.tgz. Extracting by manifest.
+522 silly tarball no local data for @radix-ui/react-navigation-menu@https://registry.npmjs.org/@radix-ui/react-navigation-menu/-/react-navigation-menu-1.4.4.tgz. Extracting by manifest.
+523 silly tarball no local data for @radix-ui/react-accordion@https://registry.npmjs.org/@radix-ui/react-accordion/-/react-accordion-1.3.4.tgz. Extracting by manifest.
+524 silly tarball no local data for @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz. Extracting by manifest.
+525 silly tarball no local data for @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz. Extracting by manifest.
+526 silly tarball no local data for @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz. Extracting by manifest.
+527 silly tarball no local data for @radix-ui/react-use-effect-event@https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz. Extracting by manifest.
+528 silly tarball no local data for @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz. Extracting by manifest.
+529 silly tarball no local data for @radix-ui/react-use-layout-effect@https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz. Extracting by manifest.
+530 silly tarball no local data for @radix-ui/react-use-controllable-state@https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz. Extracting by manifest.
+531 silly tarball no local data for @radix-ui/react-presence@https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz. Extracting by manifest.
+532 silly tarball no local data for @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz. Extracting by manifest.
+533 silly tarball no local data for @radix-ui/react-id@https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz. Extracting by manifest.
+534 silly tarball no local data for @radix-ui/react-context@https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz. Extracting by manifest.
+535 silly tarball no local data for @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz. Extracting by manifest.
+536 silly tarball no local data for @radix-ui/react-use-effect-event@https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz. Extracting by manifest.
+537 silly tarball no local data for @radix-ui/react-use-callback-ref@https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.7.tgz. Extracting by manifest.
+538 silly tarball no local data for @radix-ui/react-use-is-hydrated@https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.5.tgz. Extracting by manifest.
+539 silly tarball no local data for @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz. Extracting by manifest.
+540 silly tarball no local data for @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz. Extracting by manifest.
+541 silly tarball no local data for @radix-ui/react-collection@https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz. Extracting by manifest.
+542 silly tarball no local data for @radix-ui/react-use-layout-effect@https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz. Extracting by manifest.
+543 silly tarball no local data for @radix-ui/react-use-controllable-state@https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz. Extracting by manifest.
+544 silly tarball no local data for @radix-ui/react-roving-focus@https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.4.tgz. Extracting by manifest.
+545 silly tarball no local data for @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz. Extracting by manifest.
+546 silly tarball no local data for @radix-ui/react-presence@https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz. Extracting by manifest.
+547 silly tarball no local data for @radix-ui/react-id@https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz. Extracting by manifest.
+548 silly tarball no local data for @radix-ui/react-direction@https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz. Extracting by manifest.
+549 silly tarball no local data for @radix-ui/react-context@https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz. Extracting by manifest.
+550 silly tarball no local data for @radix-ui/react-use-effect-event@https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz. Extracting by manifest.
+551 silly tarball no local data for @radix-ui/react-use-layout-effect@https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz. Extracting by manifest.
+552 silly tarball no local data for @radix-ui/react-use-controllable-state@https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz. Extracting by manifest.
+553 silly tarball no local data for @radix-ui/react-use-callback-ref@https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.7.tgz. Extracting by manifest.
+554 silly tarball no local data for @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz. Extracting by manifest.
+555 silly tarball no local data for @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz. Extracting by manifest.
+556 silly tarball no local data for @radix-ui/react-presence@https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz. Extracting by manifest.
+557 silly tarball no local data for @radix-ui/react-id@https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz. Extracting by manifest.
+558 silly tarball no local data for @radix-ui/react-dismissable-layer@https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.4.tgz. Extracting by manifest.
+559 silly tarball no local data for @radix-ui/react-context@https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz. Extracting by manifest.
+560 silly tarball no local data for @radix-ui/react-direction@https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz. Extracting by manifest.
+561 silly tarball no local data for @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz. Extracting by manifest.
+562 silly tarball no local data for @radix-ui/react-collection@https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz. Extracting by manifest.
+563 silly tarball no local data for @radix-ui/react-use-effect-event@https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz. Extracting by manifest.
+564 silly tarball no local data for @radix-ui/react-use-layout-effect@https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz. Extracting by manifest.
+565 silly tarball no local data for @radix-ui/react-slot@https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz. Extracting by manifest.
+566 silly tarball no local data for @radix-ui/react-use-controllable-state@https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz. Extracting by manifest.
+567 silly tarball no local data for @radix-ui/react-primitive@https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz. Extracting by manifest.
+568 silly tarball no local data for @radix-ui/react-id@https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz. Extracting by manifest.
+569 silly tarball no local data for @radix-ui/react-direction@https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz. Extracting by manifest.
+570 silly tarball no local data for @radix-ui/react-context@https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz. Extracting by manifest.
+571 silly tarball no local data for @radix-ui/react-compose-refs@https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz. Extracting by manifest.
+572 silly tarball no local data for @radix-ui/react-collection@https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz. Extracting by manifest.
+573 http fetch GET 200 https://registry.npmjs.org/d3-format/-/d3-format-3.1.3.tgz 1652ms (cache miss)
+574 http fetch GET 200 https://registry.npmjs.org/d3-path/-/d3-path-3.1.1.tgz 1907ms (cache miss)
+575 http fetch GET 200 https://registry.npmjs.org/@types/d3-timer/-/d3-timer-3.0.2.tgz 3714ms (cache miss)
+576 http fetch GET 200 https://registry.npmjs.org/@types/d3-path/-/d3-path-3.1.1.tgz 3742ms (cache miss)
+577 http fetch GET 200 https://registry.npmjs.org/@types/d3-time/-/d3-time-3.0.4.tgz 5092ms (cache miss)
+578 http fetch GET 200 https://registry.npmjs.org/@types/d3-shape/-/d3-shape-3.2.0.tgz 5185ms (cache miss)
+579 http fetch GET 200 https://registry.npmjs.org/use-sync-external-store/-/use-sync-external-store-1.7.0.tgz 5137ms (cache miss)
+580 http fetch GET 200 https://registry.npmjs.org/@types/d3-scale/-/d3-scale-4.0.9.tgz 5394ms (cache miss)
+581 http fetch GET 200 https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz 5372ms (cache miss)
+582 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-visually-hidden/-/react-visually-hidden-1.2.16.tgz 5404ms (cache miss)
+583 http fetch GET 200 https://registry.npmjs.org/@types/d3-color/-/d3-color-3.1.3.tgz 5578ms (cache miss)
+584 http fetch GET 200 https://registry.npmjs.org/@types/d3-ease/-/d3-ease-3.0.2.tgz 5541ms (cache miss)
+585 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 5454ms (cache miss)
+586 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz 5542ms (cache miss)
+587 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz 5544ms (cache miss)
+588 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 5604ms (cache miss)
+589 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz 5583ms (cache miss)
+590 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz 5616ms (cache miss)
+591 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz 5559ms (cache miss)
+592 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz 5606ms (cache miss)
+593 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz 5589ms (cache miss)
+594 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz 5647ms (cache miss)
+595 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 5632ms (cache miss)
+596 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 5611ms (cache miss)
+597 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz 5605ms (cache miss)
+598 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 5669ms (cache miss)
+599 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 5619ms (cache miss)
+600 http fetch GET 200 https://registry.npmjs.org/@types/use-sync-external-store/-/use-sync-external-store-0.0.6.tgz 5816ms (cache miss)
+601 http fetch GET 200 https://registry.npmjs.org/d3-timer/-/d3-timer-3.0.2.tgz 5879ms (cache miss)
+602 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz 5673ms (cache miss)
+603 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz 5657ms (cache miss)
+604 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz 5704ms (cache miss)
+605 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz 5655ms (cache miss)
+606 http fetch GET 200 https://registry.npmjs.org/internmap/-/internmap-2.0.3.tgz 5918ms (cache miss)
+607 http fetch GET 200 https://registry.npmjs.org/@types/d3-interpolate/-/d3-interpolate-3.0.4.tgz 5871ms (cache miss)
+608 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz 5723ms (cache miss)
+609 http fetch GET 200 https://registry.npmjs.org/d3-time/-/d3-time-3.1.1.tgz 6001ms (cache miss)
+610 http fetch GET 200 https://registry.npmjs.org/d3-ease/-/d3-ease-3.0.2.tgz 6219ms (cache miss)
+611 http fetch GET 200 https://registry.npmjs.org/@types/d3-array/-/d3-array-3.2.2.tgz 6281ms (cache miss)
+612 http fetch GET 200 https://registry.npmjs.org/redux-thunk/-/redux-thunk-3.1.0.tgz 6610ms (cache miss)
+613 http fetch GET 200 https://registry.npmjs.org/d3-color/-/d3-color-3.1.1.tgz 7655ms (cache miss)
+614 http fetch GET 200 https://registry.npmjs.org/d3-interpolate/-/d3-interpolate-3.0.2.tgz 7667ms (cache miss)
+615 http fetch GET 200 https://registry.npmjs.org/decimal.js-light/-/decimal.js-light-2.5.1.tgz 7577ms (cache miss)
+616 http fetch GET 200 https://registry.npmjs.org/d3-array/-/d3-array-3.2.5.tgz 7704ms (cache miss)
+617 http fetch GET 200 https://registry.npmjs.org/d3-scale/-/d3-scale-4.0.3.tgz 7823ms (cache miss)
+618 http fetch GET 200 https://registry.npmjs.org/d3-shape/-/d3-shape-3.2.1.tgz 8030ms (cache miss)
+619 http fetch GET 200 https://registry.npmjs.org/eventemitter3/-/eventemitter3-5.0.4.tgz 8066ms (cache miss)
+620 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-previous/-/react-use-previous-1.1.6.tgz 8930ms (cache miss)
+621 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 8928ms (cache miss)
+622 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz 8925ms (cache miss)
+623 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 9002ms (cache miss)
+624 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 9062ms (cache miss)
+625 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.7.tgz 9059ms (cache miss)
+626 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz 9064ms (cache miss)
+627 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-accordion/-/react-accordion-1.3.4.tgz 9217ms (cache miss)
+628 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz 9182ms (cache miss)
+629 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-collapsible/-/react-collapsible-1.2.4.tgz 9272ms (cache miss)
+630 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz 9199ms (cache miss)
+631 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.7.tgz 9198ms (cache miss)
+632 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz 9206ms (cache miss)
+633 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz 9200ms (cache miss)
+634 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 9223ms (cache miss)
+635 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz 9232ms (cache miss)
+636 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz 9260ms (cache miss)
+637 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz 9291ms (cache miss)
+638 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz 9264ms (cache miss)
+639 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 9361ms (cache miss)
+640 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 9391ms (cache miss)
+641 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-tabs/-/react-tabs-1.2.4.tgz 9420ms (cache miss)
+642 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.4.tgz 9352ms (cache miss)
+643 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz 9367ms (cache miss)
+644 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.5.tgz 10209ms (cache miss)
+645 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.4.tgz 10213ms (cache miss)
+646 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz 10294ms (cache miss)
+647 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz 10421ms (cache miss)
+648 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz 10468ms (cache miss)
+649 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz 10543ms (cache miss)
+650 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-navigation-menu/-/react-navigation-menu-1.4.4.tgz 10907ms (cache miss)
+651 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz 11161ms (cache miss)
+652 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz 11116ms (cache miss)
+653 http fetch GET 200 https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz 11146ms (cache miss)
+654 http fetch GET 200 https://registry.npmjs.org/redux/-/redux-5.0.1.tgz 11491ms (cache miss)
+655 http fetch GET 200 https://registry.npmjs.org/d3-time-format/-/d3-time-format-4.1.1.tgz 11653ms (cache miss)
+656 http fetch GET 200 https://registry.npmjs.org/reselect/-/reselect-5.2.0.tgz 11869ms (cache miss)
+657 http fetch GET 200 https://registry.npmjs.org/immer/-/immer-11.2.14.tgz 12093ms (cache miss)
+658 http fetch GET 200 https://registry.npmjs.org/react-redux/-/react-redux-9.3.1.tgz 12204ms (cache miss)
+659 http fetch GET 200 https://registry.npmjs.org/@radix-ui/utils/-/utils-0.0.5.tgz 14260ms (cache miss)
+660 http fetch GET 200 https://registry.npmjs.org/@reduxjs/toolkit/-/toolkit-2.16.0.tgz 20010ms (cache miss)
+661 http fetch GET 200 https://registry.npmjs.org/victory-vendor/-/victory-vendor-38.1.1.tgz 23314ms (cache miss)
+662 http fetch GET 200 https://registry.npmjs.org/recharts/-/recharts-3.11.3.tgz 36854ms (cache miss)
+663 silly ADD node_modules/d3-path
+664 silly ADD node_modules/d3-time-format
+665 silly ADD node_modules/d3-format
+666 silly ADD node_modules/d3-color
+667 silly ADD node_modules/internmap
+668 silly ADD node_modules/@types/d3-path
+669 silly ADD node_modules/@types/d3-color
+670 silly ADD node_modules/d3-timer
+671 silly ADD node_modules/d3-time
+672 silly ADD node_modules/d3-shape
+673 silly ADD node_modules/d3-scale
+674 silly ADD node_modules/d3-interpolate
+675 silly ADD node_modules/d3-ease
+676 silly ADD node_modules/d3-array
+677 silly ADD node_modules/@types/d3-timer
+678 silly ADD node_modules/@types/d3-time
+679 silly ADD node_modules/@types/d3-shape
+680 silly ADD node_modules/@types/d3-scale
+681 silly ADD node_modules/@types/d3-interpolate
+682 silly ADD node_modules/@types/d3-ease
+683 silly ADD node_modules/@types/d3-array
+684 silly ADD node_modules/@types/use-sync-external-store
+685 silly ADD node_modules/redux-thunk
+686 silly ADD node_modules/redux
+687 silly ADD node_modules/@standard-schema/spec
+688 silly ADD node_modules/victory-vendor
+689 silly ADD node_modules/use-sync-external-store
+690 silly ADD node_modules/reselect
+691 silly ADD node_modules/react-redux
+692 silly ADD node_modules/immer
+693 silly ADD node_modules/eventemitter3
+694 silly ADD node_modules/decimal.js-light
+695 silly ADD node_modules/@reduxjs/toolkit
+696 silly ADD node_modules/@radix-ui/react-visually-hidden
+697 silly ADD node_modules/@radix-ui/react-visually-hidden/node_modules/@radix-ui/react-compose-refs
+698 silly ADD node_modules/@radix-ui/react-visually-hidden/node_modules/@radix-ui/react-slot
+699 silly ADD node_modules/@radix-ui/react-visually-hidden/node_modules/@radix-ui/react-primitive
+700 silly ADD node_modules/@radix-ui/react-use-previous
+701 silly ADD node_modules/@radix-ui/utils
+702 silly ADD node_modules/@radix-ui/react-collapsible
+703 silly ADD node_modules/@radix-ui/react-collapsible/node_modules/@radix-ui/react-use-effect-event
+704 silly ADD node_modules/@radix-ui/react-collapsible/node_modules/@radix-ui/react-slot
+705 silly ADD node_modules/@radix-ui/react-collapsible/node_modules/@radix-ui/react-use-layout-effect
+706 silly ADD node_modules/@radix-ui/react-collapsible/node_modules/@radix-ui/react-use-controllable-state
+707 silly ADD node_modules/@radix-ui/react-collapsible/node_modules/@radix-ui/react-primitive
+708 silly ADD node_modules/@radix-ui/react-collapsible/node_modules/@radix-ui/react-presence
+709 silly ADD node_modules/@radix-ui/react-collapsible/node_modules/@radix-ui/react-id
+710 silly ADD node_modules/@radix-ui/react-collapsible/node_modules/@radix-ui/react-context
+711 silly ADD node_modules/@radix-ui/react-collapsible/node_modules/@radix-ui/react-compose-refs
+712 silly ADD node_modules/recharts
+713 silly ADD node_modules/@radix-ui/react-tabs
+714 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-use-effect-event
+715 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-use-is-hydrated
+716 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-use-callback-ref
+717 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-compose-refs
+718 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-collection
+719 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-slot
+720 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-use-layout-effect
+721 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-use-controllable-state
+722 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-roving-focus
+723 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-primitive
+724 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-presence
+725 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-id
+726 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-direction
+727 silly ADD node_modules/@radix-ui/react-tabs/node_modules/@radix-ui/react-context
+728 silly ADD node_modules/@radix-ui/react-navigation-menu
+729 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-use-effect-event
+730 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-use-layout-effect
+731 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-use-controllable-state
+732 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-use-callback-ref
+733 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-slot
+734 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-primitive
+735 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-presence
+736 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-id
+737 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-dismissable-layer
+738 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-direction
+739 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-context
+740 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-compose-refs
+741 silly ADD node_modules/@radix-ui/react-navigation-menu/node_modules/@radix-ui/react-collection
+742 silly ADD node_modules/@radix-ui/react-accordion
+743 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-use-effect-event
+744 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-use-layout-effect
+745 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-slot
+746 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-use-controllable-state
+747 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-primitive
+748 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-id
+749 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-direction
+750 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-context
+751 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-compose-refs
+752 silly ADD node_modules/@radix-ui/react-accordion/node_modules/@radix-ui/react-collection
+753 verbose cwd D:\Code-Teck\Projects\Zep-Dot\dev-client
+754 verbose os Windows_NT 10.0.26100
+755 verbose node v24.19.0
+756 verbose npm  v11.17.0
+757 verbose exit 0
+758 info ok

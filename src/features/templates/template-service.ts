@@ -17,7 +17,7 @@ export const templateService = {
     after?: string;
     status?: "DRAFT" | "ACTIVE" | "ARCHIVED";
     search?: string;
-  } = {}): Promise<TemplateListResult> {
+  } = {}, signal?: AbortSignal): Promise<TemplateListResult> {
     const result = await graphqlRequest<{ myTemplates: TemplateListResult }>(
       `query MyTemplates($first: Int, $after: String, $status: TemplateStatus, $search: String) {
         myTemplates(first: $first, after: $after, status: $status, search: $search) {
@@ -25,7 +25,7 @@ export const templateService = {
           pageInfo { hasNextPage endCursor }
         }
       }`,
-      { variables: input, operationName: "MyTemplates" },
+      { variables: input, operationName: "MyTemplates", signal },
     );
     return result.myTemplates;
   },

@@ -21,6 +21,7 @@ export const envelopeService = {
     first?: number;
     after?: string;
     status?: EnvelopeStatus;
+    statuses?: EnvelopeStatus[];
     search?: string;
     sort?: "NEWEST" | "OLDEST";
     createdFrom?: string;
@@ -28,8 +29,8 @@ export const envelopeService = {
     includeTotal?: boolean;
   } = {}, signal?: AbortSignal): Promise<EnvelopeListResult> {
     const result = await graphqlRequest<{ myEnvelopes: EnvelopeListResult }>(
-      `query MyEnvelopes($first: Int, $after: String, $status: EnvelopeStatus, $search: String, $sort: EnvelopeSort, $createdFrom: String, $createdBefore: String, $includeTotal: Boolean!) {
-        myEnvelopes(first: $first, after: $after, status: $status, search: $search, sort: $sort, createdFrom: $createdFrom, createdBefore: $createdBefore, includeTotal: $includeTotal) {
+      `query MyEnvelopes($first: Int, $after: String, $status: EnvelopeStatus, $statuses: [EnvelopeStatus!], $search: String, $sort: EnvelopeSort, $createdFrom: String, $createdBefore: String, $includeTotal: Boolean!) {
+        myEnvelopes(first: $first, after: $after, status: $status, statuses: $statuses, search: $search, sort: $sort, createdFrom: $createdFrom, createdBefore: $createdBefore, includeTotal: $includeTotal) {
           items {
             id title status createdAt currentRevisionId
             recipients { id name email role status }

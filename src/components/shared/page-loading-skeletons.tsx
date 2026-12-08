@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { AuthShell } from "@/components/layouts/auth-shell";
 import { FormSkeleton, Skeleton, SkeletonList } from "@/components/shared/skeleton";
 import { IndeterminateProgress } from "@/components/shared/progress-indicators";
 
@@ -358,32 +357,28 @@ export function RevisionsPageSkeleton() {
 }
 
 export function AuthPageSkeleton({
-  mode,
   label,
   fieldCount,
 }: {
-  mode: "login" | "signup" | "recovery";
   label: string;
   fieldCount: number;
 }) {
   return (
-    <AuthShell mode={mode}>
-      <PageLoading label={label}>
-        <div className="mb-8 space-y-3">
-          <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-9 w-64 max-w-full" />
-          <Skeleton className="h-5 w-full" />
+    <PageLoading label={label}>
+      <div className="mb-8 space-y-3">
+        <Skeleton className="h-4 w-24" />
+        <Skeleton className="h-9 w-64 max-w-full" />
+        <Skeleton className="h-5 w-full" />
+      </div>
+      {Array.from({ length: fieldCount }, (_, index) => (
+        <div key={index} className="space-y-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-12 w-full rounded-xl" />
         </div>
-        {Array.from({ length: fieldCount }, (_, index) => (
-          <div key={index} className="space-y-2">
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-12 w-full rounded-xl" />
-          </div>
-        ))}
-        <Skeleton className="h-12 w-full rounded-xl" />
-        <Skeleton className="mx-auto h-4 w-48" />
-      </PageLoading>
-    </AuthShell>
+      ))}
+      <Skeleton className="h-12 w-full rounded-xl" />
+      <Skeleton className="mx-auto h-4 w-48" />
+    </PageLoading>
   );
 }
 

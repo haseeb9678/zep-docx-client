@@ -9,7 +9,7 @@ export function AuthBootstrap() {
   const pathname = usePathname();
   const restricted = pathname.startsWith("/sign/") || pathname === "/completed";
   const requiresSession =
-    pathname === "/" ||
+    ["/", "/developers", "/accessibility"].includes(pathname) ||
     pathname === "/login" ||
     pathname === "/signup" ||
     ["/dashboard", "/documents", "/envelopes", "/templates", "/contacts", "/settings"]

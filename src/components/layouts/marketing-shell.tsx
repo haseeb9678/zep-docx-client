@@ -1,146 +1,73 @@
-"use client";
+﻿"use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import * as MenuPrimitive from "@radix-ui/react-navigation-menu";
+import { ArrowRight, ChevronDown, Menu } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Brand } from "@/components/shared/brand";
-import { AccessibilityControls } from "@/components/shared/accessibility-controls";
 import { SiteFooter } from "@/components/shared/site-footer";
-import { Skeleton } from "@/components/shared/skeleton";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { UserAvatar } from "@/components/shared/user-avatar";
-import { useReducedMotionPreference } from "@/components/providers/accessibility-provider";
-import { useCurrentUser } from "@/features/users/user-hooks";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useAuthStore } from "@/stores/auth-store";
 
-const links = [
-  { label: "Product", href: "#product" },
-  { label: "Features", href: "#features" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Security", href: "#security" },
-];
-
-function WorkspaceAvatar({
-  user,
-}: {
-  user: {
-    firstName?: string | null;
-    lastName?: string | null;
-    avatarUrl?: string | null;
-  } | undefined;
-}) {
-  return (
-    <Link
-      href="/dashboard"
-      aria-label={user?.firstName ? `Open ${user.firstName}'s workspace` : "Open your workspace"}
-      title="Open your workspace"
-      className="inline-flex rounded-full ring-offset-2 transition hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <UserAvatar
-        firstName={user?.firstName}
-        lastName={user?.lastName}
-        avatarUrl={user?.avatarUrl}
-        className="size-10"
-      />
-    </Link>
-  );
-}
+const groups = [
+  { title: "Product", links: [
+    ["Overview", "A complete agreement workspace", "#product"], ["Features", "Prepare, route and track documents", "#features"], ["Explore the demo", "Try a sample agreement", "#demo"],
+  ] },
+  { title: "Solutions", links: [
+    ["Use cases", "Find a workflow for your team", "#solutions"], ["Sample templates", "Explore common agreements", "#templates"],
+  ] },
+  { title: "Developers", links: [
+    ["API examples", "REST and GraphQL contracts", "#developers"], ["API documentation", "Request and response reference", "/developers"],
+  ] },
+  { title: "Resources", links: [
+    ["Security", "Review access and evidence controls", "#security"], ["Compare", "Compare documented capabilities", "#comparison"], ["FAQ", "Answers to common questions", "#faq"],
+  ] },
+] as const;
 
 export function MarketingHeader() {
   const [open, setOpen] = useState(false);
-  const reduceMotion = useReducedMotionPreference();
-  const authStatus = useAuthStore((state) => state.status);
-  const userQuery = useCurrentUser();
-  const user = userQuery.data;
+  const [desktop, setDesktop] = useState("");
+  const status = useAuthStore((state) => state.status);
+  const actions = (close?: () => void) => status === "authenticated" ? (
+    <Button asChild className="gradient-action"><Link href="/dashboard" onClick={close}>Workspace <ArrowRight size={15} /></Link></Button>
+  ) : <><Button asChild variant="ghost"><Link href="/login" onClick={close}>Sign in</Link></Button>
+    <Button asChild className="gradient-action"><Link href="/signup" onClick={close}>Get started <ArrowRight size={15} /></Link></Button></>;
 
-  return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
-      <div className="flex h-[76px] w-full items-center justify-between px-[clamp(1.25rem,4vw,4rem)]">
-        <Brand />
-        <nav className="hidden shrink-0 items-center gap-5 xl:gap-8 lg:flex" aria-label="Main navigation">
-          {links.map((link) => (
-            <a key={link.href} href={link.href} className="whitespace-nowrap text-sm font-medium text-muted-foreground transition hover:text-foreground">
-              {link.label}
-            </a>
-          ))}
-        </nav>
-        <div className="hidden shrink-0 items-center gap-2 lg:flex">
-          <AccessibilityControls />
-          <ThemeToggle />
-          {authStatus === "authenticated" ? <WorkspaceAvatar user={user} /> : authStatus === "initializing" ? (
-            <Skeleton className="size-10 rounded-full" />
-          ) : (
-            <>
-              <Button variant="ghost" size="sm" asChild><Link href="/login">Sign in</Link></Button>
-              <Button size="sm" asChild><Link href="/signup">Get started <ArrowUpRight size={15} /></Link></Button>
-            </>
-          )}
-        </div>
-        <div className="flex items-center gap-1 lg:hidden">
-          <AccessibilityControls />
-          <ThemeToggle />
-          {authStatus === "authenticated" && <WorkspaceAvatar user={user} />}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-9"
-            aria-label={open ? "Close navigation" : "Open navigation"}
-            aria-expanded={open}
-            onClick={() => setOpen((value) => !value)}
-          >
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </Button>
-        </div>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            initial={reduceMotion ? false : { opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.2 }}
-            className="overflow-hidden border-t bg-background px-5 py-4 lg:hidden"
-            aria-label="Mobile navigation"
-          >
-            <div className="grid w-full gap-1">
-              {links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="rounded-lg px-3 py-3 text-sm font-medium hover:bg-muted"
-                >
-                  {link.label}
-                </a>
-              ))}
-              {authStatus === "authenticated" ? (
-                <Link
-                  href="/dashboard"
-                  onClick={() => setOpen(false)}
-                  className="mt-2 flex items-center gap-3 rounded-xl border bg-card p-3 text-sm font-semibold text-foreground"
-                >
-                  <UserAvatar firstName={user?.firstName} lastName={user?.lastName} avatarUrl={user?.avatarUrl} />
-                  Open your workspace
-                  <ArrowUpRight size={16} className="ml-auto" />
+  return <header className="marketing-header sticky top-0 z-40 border-b border-border/75 bg-card/90 backdrop-blur-xl">
+    <div className="site-width flex min-h-[70px] items-center justify-between gap-3">
+      <Brand />
+      <MenuPrimitive.Root aria-label="Main navigation" value={desktop} onValueChange={setDesktop} className="relative hidden lg:block">
+        <MenuPrimitive.List className="flex items-center gap-0.5">
+          {groups.map(({ title, links }) => <MenuPrimitive.Item key={title} value={title} className="relative">
+            <MenuPrimitive.Trigger className="group flex min-h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground data-[state=open]:text-primary">
+              {title}<ChevronDown size={13} className="transition-transform group-data-[state=open]:rotate-180" />
+            </MenuPrimitive.Trigger>
+            <MenuPrimitive.Content className="absolute left-0 top-full w-60 rounded-xl border bg-popover p-2 shadow-xl">
+              {links.map(([label, description, href]) => <MenuPrimitive.Link key={href} asChild>
+                <Link href={href.startsWith("#") ? "/" + href : href} onClick={() => setDesktop("")} className="block rounded-lg px-3 py-2 hover:bg-muted">
+                  <span className="block text-sm font-semibold">{label}</span><span className="text-xs text-muted-foreground">{description}</span>
                 </Link>
-              ) : authStatus === "initializing" ? (
-                <Skeleton className="mt-2 h-12 w-full rounded-xl" />
-              ) : (
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <Button variant="outline" asChild><Link href="/login">Sign in</Link></Button>
-                  <Button asChild><Link href="/signup">Get started</Link></Button>
-                </div>
-              )}
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </header>
-  );
+              </MenuPrimitive.Link>)}
+            </MenuPrimitive.Content>
+          </MenuPrimitive.Item>)}
+        </MenuPrimitive.List>
+      </MenuPrimitive.Root>
+      <div className="hidden items-center gap-1 lg:flex">{actions()}</div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild><Button variant="outline" size="icon" className="lg:hidden" aria-label="Open navigation"><Menu size={19} /></Button></DialogTrigger>
+        <DialogContent className="marketing-mobile-nav left-auto right-0 top-0 h-dvh max-h-none w-[min(100%,24rem)] translate-x-0 translate-y-0 overflow-y-auto rounded-none bg-card p-5">
+          <DialogTitle><Brand /></DialogTitle><DialogDescription className="sr-only">Site navigation</DialogDescription>
+          <nav aria-label="Mobile site navigation" className="grid gap-4">
+            {groups.map(({ title, links }) => <div key={title}><p className="mb-1 px-2 text-xs font-semibold text-muted-foreground">{title}</p>
+              {links.map(([label, , href]) => <Link key={href} onClick={() => setOpen(false)} className="flex min-h-11 items-center rounded-lg px-2 text-sm font-medium hover:bg-muted" href={href.startsWith("#") ? "/" + href : href}>{label}</Link>)}
+            </div>)}
+          </nav>
+          <div className="flex flex-wrap gap-2 border-t pt-4">{actions(() => setOpen(false))}</div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  </header>;
 }
+export function MarketingFooter() { return <SiteFooter />; }
 
-export function MarketingFooter() {
-  return <SiteFooter />;
-}

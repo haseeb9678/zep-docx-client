@@ -1,0 +1,31 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@11.17.0
+2 info using node@v24.19.0
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\browser\.npmrc
+5 silly config load:file:C:\Users\hasee\.npmrc
+6 silly config load:file:D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\browser\etc\npmrc
+7 verbose title npm install playwright-core
+8 verbose argv "install" "--prefix" ".redesign-cache/browser" "playwright-core" "--cache" ".redesign-cache" "--no-audit" "--no-fund"
+9 verbose logfile logs-max:10 dir:D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\_logs\2026-12-08T11_28_10_600Z-
+10 verbose logfile D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\_logs\2026-12-08T11_28_10_600Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly allow-scripts no package.json at prefix Could not read package.json: Error: ENOENT: no such file or directory, open 'D:\Code-Teck\Projects\Zep-Dot\dev-client\.redesign-cache\browser\package.json'
+13 silly packumentCache heap:4496293888 maxSize:1124073472 maxEntrySize:562036736
+14 silly idealTree buildDeps
+15 silly fetch manifest playwright-core@*
+16 silly packumentCache full:https://registry.npmjs.org/playwright-core cache-miss
+17 http fetch GET 200 https://registry.npmjs.org/playwright-core 8414ms (cache miss)
+18 silly packumentCache full:https://registry.npmjs.org/playwright-core set size:undefined disposed:false
+19 silly placeDep ROOT playwright-core@1.65.2 OK for:  want: *
+20 silly reify moves {}
+21 http cache playwright-core@https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz 0ms (cache hit)
+22 silly tarball no local data for playwright-core@https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz. Extracting by manifest.
+23 http fetch GET 200 https://registry.npmjs.org/playwright-core/-/playwright-core-1.65.2.tgz 16412ms (cache miss)
+24 silly ADD node_modules/playwright-core
+25 verbose cwd D:\Code-Teck\Projects\Zep-Dot\dev-client
+26 verbose os Windows_NT 10.0.26100
+27 verbose node v24.19.0
+28 verbose npm  v11.17.0
+29 verbose exit 0
+30 info ok
