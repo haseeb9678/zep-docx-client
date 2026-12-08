@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zep Docx Development Client
 
-## Getting Started
+An independent, replaceable Next.js sample frontend for the Zep Docx server. It provides a polished marketing page, working account flows, and clearly labeled document-workflow integration points. It runs on port `4200` by default.
 
-First, run the development server:
+This application is sample tooling, not a backend dependency. The backend REST and GraphQL contracts are framework-neutral and may be used by Angular or another frontend. No Next.js package or route is required by the server.
 
-```bash
+## Requirements
+
+- Node.js 20 or later
+- npm
+- The Zep Docx server running locally or a reachable server URL
+
+## Run locally
+
+From this directory:
+
+```powershell
+npm install
+Copy-Item .env.example .env.local -NoClobber
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:4200](http://localhost:4200). If `.env.local` already exists, keep it and update its values rather than overwriting it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose | Local default |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | Server base URL, including the origin used by Google and GitHub sign-in | `http://localhost:5000` |
+| `NEXT_PUBLIC_GRAPHQL_URL` | GraphQL endpoint | `http://localhost:5000/graphql` |
+| `NEXT_PUBLIC_APP_NAME` | Browser-visible product name | `Zep Docx` |
 
-## Learn More
+These are public client settings. Do not put credentials, signing secrets, or private API keys in `NEXT_PUBLIC_*` variables.
 
-To learn more about Next.js, take a look at the following resources:
+The server must allow the client origin in its CORS configuration. OAuth redirects use the server's `CLIENT_URL` unless the client origin is explicitly trusted by the server. Google and GitHub sign-in also require their provider credentials and callback URLs to be configured on the server.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Connected server features
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The client uses the server's GraphQL API for:
 
-## Deploy on Vercel
+- Registration, login, refresh, logout, and current-user profile.
+- Email verification and resend, forgot-password, and reset-password flows.
+- Profile updates, password changes, session listing/revocation, and linked-identity listing/unlinking.
+- Google and GitHub OAuth redirects and callback session restoration.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The GraphQL URL is configurable through `NEXT_PUBLIC_GRAPHQL_URL`. Requests include browser credentials for the HttpOnly refresh cookie; access tokens are held in memory and are not written to local storage.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The client also connects to the server's envelope, document, recipient, field, revision, template, file, finalization, and restricted-signing APIs. See [API coverage](./docs/api-coverage.md) for connected operations and limitations.
+
+## Interface and accessibility
+
+The client uses a sky-blue light theme by default and supports a dark theme. The accessibility menu is available in page headers and can increase text size, strengthen contrast, and reduce motion. Keyboard users can use the skip-to-content link; route-specific loading skeletons and reduced-motion preferences are supported. When signed in, the home-page avatar opens the workspace, whose pages do not show the marketing footer. The home-page capabilities table describes only the APIs currently connected to the client.
+
+## Current limitations
+
+Contacts and document-library aggregation endpoints are not available, so those views remain explicitly informational. Template metadata can be managed, but template document, recipient, and field editing operations are not exposed. Restricted signing has no recipient-authorized PDF download or signature-image upload operation; the client therefore disables final signing and approval instead of presenting a fake document preview. Dashboard counts and activity are not fabricated.
+
+The Next.js client is an optional sample. See [frontend architecture](./docs/frontend-architecture.md) before replacing it with Angular or another framework.
+
+## Checks
+
+```powershell
+npm run typecheck
+npm run lint
+npm run build
+```
