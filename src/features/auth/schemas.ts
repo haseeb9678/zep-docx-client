@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+export const MIN_NEW_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 128;
+export const NEW_PASSWORD_HINT = `Use ${MIN_NEW_PASSWORD_LENGTH}–${MAX_PASSWORD_LENGTH} characters. Choose a unique password or a longer passphrase.`;
+
 const emailSchema = z
   .string()
   .trim()
@@ -7,25 +11,37 @@ const emailSchema = z
   .email("Enter a valid email address.")
   .max(254, "Email address is too long.");
 
-const passwordSchema = z.string().superRefine((password, ctx) => {
+const newPasswordSchema = z.string().superRefine(async (password, ctx) => {
   const length = Array.from(password).length;
-  if (length < 15) {
+  if (length < MIN_NEW_PASSWORD_LENGTH) {
     ctx.addIssue({
       code: "custom",
-      message: "Use at least 15 characters.",
+      message: `Use at least ${MIN_NEW_PASSWORD_LENGTH} characters.`,
     });
+    return;
   }
-  if (length > 128) {
+  if (length > MAX_PASSWORD_LENGTH) {
     ctx.addIssue({
       code: "custom",
-      message: "Password cannot exceed 128 characters.",
+      message: `Password cannot exceed ${MAX_PASSWORD_LENGTH} characters.`,
     });
+    return;
+  }
+  const { passesPasswordStrengthCheck } = await import("./password-strength");
+  if (!passesPasswordStrengthCheck(password)) {
+    ctx.addIssue({ code: "custom", message: "Choose a stronger password, such as a longer, unique passphrase." });
+  }
+});
+
+const existingPasswordSchema = (required: string) => z.string().min(1, required).superRefine((password, ctx) => {
+  if (Array.from(password).length > MAX_PASSWORD_LENGTH) {
+    ctx.addIssue({ code: "custom", message: `Password cannot exceed ${MAX_PASSWORD_LENGTH} characters.` });
   }
 });
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Enter your password.").max(128),
+  password: existingPasswordSchema("Enter your password."),
 });
 
 export const authOtpSchema = z.object({
@@ -36,7 +52,7 @@ export const signupSchema = z.object({
   firstName: z.string().trim().min(1, "Enter your first name.").max(50),
   lastName: z.string().trim().max(50).optional().or(z.literal("")),
   email: emailSchema,
-  password: passwordSchema,
+  password: newPasswordSchema,
   confirmPassword: z.string().min(1, "Confirm your password."),
 }).refine((value) => value.password === value.confirmPassword, {
   message: "Passwords do not match.",
@@ -46,7 +62,7 @@ export const signupSchema = z.object({
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
 export const resetPasswordSchema = z.object({
-  newPassword: passwordSchema,
+  newPassword: newPasswordSchema,
   confirmPassword: z.string().min(1, "Confirm your password."),
 }).refine((value) => value.newPassword === value.confirmPassword, {
   message: "Passwords do not match.",
@@ -63,8 +79,8 @@ export const profileSchema = z.object({
 });
 
 export const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, "Enter your current password.").max(128),
-  newPassword: passwordSchema,
+  currentPassword: existingPasswordSchema("Enter your current password."),
+  newPassword: newPasswordSchema,
   confirmPassword: z.string().min(1, "Confirm your new password."),
 }).refine((value) => value.newPassword === value.confirmPassword, {
   message: "Passwords do not match.",

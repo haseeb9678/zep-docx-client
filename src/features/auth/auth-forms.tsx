@@ -29,6 +29,8 @@ import {
   loginSchema,
   resetPasswordSchema,
   signupSchema,
+  MIN_NEW_PASSWORD_LENGTH,
+  NEW_PASSWORD_HINT,
   type ForgotPasswordFormValues,
   type AuthOtpFormValues,
   type LoginFormValues,
@@ -548,7 +550,8 @@ export function SignupForm() {
           id="signupPassword"
           label="Password"
           autoComplete="new-password"
-          placeholder="At least 15 characters"
+          placeholder={`At least ${MIN_NEW_PASSWORD_LENGTH} characters`}
+          hint={NEW_PASSWORD_HINT}
           error={errors.password?.message}
           {...register("password")}
         />
@@ -561,7 +564,7 @@ export function SignupForm() {
           {...register("confirmPassword")}
         />
         <p className="text-xs leading-5 text-muted-foreground">
-          Use 15–128 characters. Public registration creates a standard user account.
+          Public registration creates a standard user account.
         </p>
         <SubmitButton pending={isSubmitting}>Create account</SubmitButton>
       </form>
@@ -692,7 +695,7 @@ function PasswordResetFields({ token, onComplete, headingLevel }: { token: strin
         level={headingLevel}
         eyebrow={onComplete ? "Step 3 of 3" : "Password recovery"}
         title="Choose a new password"
-        description={onComplete ? "Email code verified. Choose a new password between 15 and 128 characters." : "The reset link can be used once."}
+        description={onComplete ? "Email code verified. Choose a new password." : "The reset link can be used once."}
       />
       {!token ? (
         <div className="rounded-xl border border-warning/25 bg-warning/5 p-4 text-sm text-warning">
@@ -704,7 +707,8 @@ function PasswordResetFields({ token, onComplete, headingLevel }: { token: strin
             id="newPassword"
             label="New password"
             autoComplete="new-password"
-            placeholder="At least 15 characters"
+            placeholder={`At least ${MIN_NEW_PASSWORD_LENGTH} characters`}
+            hint={NEW_PASSWORD_HINT}
             error={errors.newPassword?.message}
             {...register("newPassword")}
           />

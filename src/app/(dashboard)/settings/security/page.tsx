@@ -14,6 +14,7 @@ import { authService } from "@/features/auth/auth-service";
 import { AuthOtpStep, AuthRateLimitNotice, PasswordUpdated, useAccountCode } from "@/features/auth/auth-forms";
 import {
   changePasswordSchema,
+  NEW_PASSWORD_HINT,
   type ChangePasswordFormValues,
 } from "@/features/auth/schemas";
 import { useCurrentUser } from "@/features/users/user-hooks";
@@ -65,6 +66,7 @@ export default function SecuritySettings() {
             id="new-password"
             label="New password"
             autoComplete="new-password"
+            hint={NEW_PASSWORD_HINT}
             error={passwordForm.formState.errors.newPassword?.message}
             {...passwordForm.register("newPassword")}
           />
