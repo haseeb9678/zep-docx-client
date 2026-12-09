@@ -6,6 +6,7 @@ import type {
   GraphQLResponse,
 } from "@/types/api";
 import { clientEnv } from "@/lib/env";
+import { parseRetryAfter, retrySecondsFromDetails } from "@/lib/retry-after";
 import {
   assertMutationAllowed,
   useConnectivityStore,
@@ -27,9 +28,26 @@ export class GraphQLRequestError extends Error {
     public readonly errors: GraphQLErrorItem[] = [],
     public readonly statusCode?: number,
     public readonly requestId?: string,
+    private readonly retryAfterHeader?: number,
   ) {
     super(message);
     this.name = "GraphQLRequestError";
+  }
+
+  get isRateLimited() {
+    return this.statusCode === 429 || this.errors.some(
+      ({ extensions }) => extensions?.code === "TOO_MANY_REQUESTS" || extensions?.statusCode === 429,
+    );
+  }
+
+  get retryAfterSeconds() {
+    if (!this.isRateLimited) return undefined;
+    const hints = this.errors.flatMap(({ extensions }) => {
+      if (extensions?.code !== "TOO_MANY_REQUESTS" && extensions?.statusCode !== 429) return [];
+      const seconds = retrySecondsFromDetails(extensions.details);
+      return seconds === undefined ? [] : [seconds];
+    });
+    return Math.max(this.retryAfterHeader ?? 0, ...hints) || undefined;
   }
 
   get isAuthenticationError() {
@@ -62,6 +80,10 @@ function getRequestId(headers: unknown): string | undefined {
     : undefined;
 }
 
+function getRetryAfter(headers: unknown): number | undefined {
+  return isRecord(headers) ? parseRetryAfter(headers["retry-after"] ?? headers["Retry-After"]) : undefined;
+}
+
 function parseErrorResponse(data: unknown): {
   message: string | null;
   errors: GraphQLErrorItem[];
@@ -71,7 +93,15 @@ function parseErrorResponse(data: unknown): {
   const errors = Array.isArray(data.errors)
     ? data.errors.flatMap((item): GraphQLErrorItem[] => {
       if (!isRecord(item) || typeof item.message !== "string") return [];
-      return [{ message: item.message }];
+      const ext = isRecord(item.extensions) ? item.extensions : undefined;
+      return [{
+        message: item.message,
+        ...(ext && { extensions: {
+          code: typeof ext.code === "string" ? ext.code : undefined,
+          statusCode: typeof ext.statusCode === "number" ? ext.statusCode : undefined,
+          details: ext.details,
+        } }),
+      }];
     })
     : [];
   const message = errors[0]?.message ??
@@ -117,6 +147,7 @@ async function rawGraphQLRequest<TData>(
         response.data.errors,
         response.data.errors[0]?.extensions?.statusCode,
         getRequestId(response.headers),
+        getRetryAfter(response.headers),
       );
     }
     if (response.data.data == null) {
@@ -155,6 +186,7 @@ async function rawGraphQLRequest<TData>(
         errors,
         status,
         getRequestId(axiosError.response?.headers),
+        getRetryAfter(axiosError.response?.headers),
       );
     }
     throw error;

@@ -11,12 +11,13 @@ import { PasswordField } from "@/components/shared/password-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { authService } from "@/features/auth/auth-service";
-import { AuthOtpStep, PasswordUpdated, useAccountCode } from "@/features/auth/auth-forms";
+import { AuthOtpStep, AuthRateLimitNotice, PasswordUpdated, useAccountCode } from "@/features/auth/auth-forms";
 import {
   changePasswordSchema,
   type ChangePasswordFormValues,
 } from "@/features/auth/schemas";
 import { useCurrentUser } from "@/features/users/user-hooks";
+import { formatRetryWait } from "@/lib/retry-after";
 
 export default function SecuritySettings() {
   const [complete, setComplete] = useState(false);
@@ -29,6 +30,7 @@ export default function SecuritySettings() {
   const flow = useAccountCode(() => authService.requestPasswordChangeCode(passwordForm.getValues("currentPassword")));
   const challenge = flow.challenge;
   const email = profile.data?.email;
+  const requestWaitSeconds = email ? flow.remainingFor(email) : 0;
   const currentStep = complete ? 2 : challenge ? 1 : 0;
   const requestCode = passwordForm.handleSubmit(() => email ? flow.send(email) : undefined);
 
@@ -42,7 +44,8 @@ export default function SecuritySettings() {
         <div key={currentStep} className="surface-enter">
         {complete ? <PasswordUpdated headingLevel="h2" /> : challenge ? (
           <AuthOtpStep key={challenge.challengeId} mode="change" inWorkspace challenge={challenge} resending={flow.pending}
-            resendWaitSeconds={flow.remaining} onResend={() => void flow.send(challenge.email)} onStartOver={flow.clear}
+            resendWaitSeconds={flow.remaining} resendRateLimited={flow.rateLimited}
+            onResend={() => void flow.send(challenge.email)} onStartOver={flow.clear}
             onVerify={async (code) => {
               await authService.changePassword({ ...passwordForm.getValues(), challengeId: challenge.challengeId, code });
               passwordForm.reset();
@@ -73,10 +76,11 @@ export default function SecuritySettings() {
             {...passwordForm.register("confirmPassword")}
           />
           <div className="flex justify-end pt-1">
-            <Button type="submit" disabled={flow.pending || passwordForm.formState.isSubmitting || !email}>
-              {flow.pending ? "Requesting code…" : "Send verification code"}
+            <Button type="submit" disabled={flow.pending || passwordForm.formState.isSubmitting || !email || requestWaitSeconds > 0}>
+              {flow.pending ? "Requesting code…" : requestWaitSeconds > 0 ? `Request in ${formatRetryWait(requestWaitSeconds)}` : "Send verification code"}
             </Button>
           </div>
+          {flow.rateLimited && <AuthRateLimitNotice seconds={requestWaitSeconds} />}
           {profile.isError && <div className="flex flex-wrap items-center gap-2">
             <p role="alert" className="text-sm text-destructive">Could not load your account email.</p>
             <Button type="button" variant="outline" size="sm" onClick={() => void profile.refetch()}>Try again</Button>

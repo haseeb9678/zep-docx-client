@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle } from "lucide-react"
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { FormField } from "@/components/shared/form-field";
 import { AuthSteps } from "@/components/shared/auth-steps";
@@ -38,6 +38,7 @@ import {
 import type { EmailDeliveryStatus } from "@/types/api";
 import { showErrorToast } from "@/lib/toast-notifications";
 import { getErrorMessage, GraphQLRequestError } from "@/lib/graphql-client";
+import { formatRetryWait, secondsUntilRetry } from "@/lib/retry-after";
 import { useAuthStore } from "@/stores/auth-store";
 import { useCurrentUser, userQueryKeys } from "@/features/users/user-hooks";
 
@@ -62,9 +63,9 @@ function AuthHeading({
   );
 }
 
-function SubmitButton({ children, pending }: { children: string; pending: boolean }) {
+function SubmitButton({ children, pending, disabled = false }: { children: string; pending: boolean; disabled?: boolean }) {
   return (
-    <Button className="w-full" size="lg" type="submit" disabled={pending}>
+    <Button className="w-full" size="lg" type="submit" disabled={pending || disabled}>
       {pending ? <LoaderCircle className="animate-spin" size={17} /> : null}
       {pending ? "Please wait…" : children}
       {!pending ? <ArrowRight size={17} /> : null}
@@ -72,11 +73,58 @@ function SubmitButton({ children, pending }: { children: string; pending: boolea
   );
 }
 
+const CODE_REQUEST_COOLDOWN_SECONDS = 60;
+
+function useRetryCooldown() {
+  const [wait, setWait] = useState<{ until: number; seconds: number; limited: boolean; email?: string } | null>(null);
+  const deadline = wait?.until;
+
+  useEffect(() => {
+    if (deadline === undefined) return;
+    const timer = window.setInterval(() => {
+      const seconds = secondsUntilRetry(deadline, Date.now());
+      setWait((current) => {
+        if (current?.until !== deadline || current.seconds === seconds) return current;
+        return seconds > 0 ? { ...current, seconds } : null;
+      });
+    }, 250);
+    return () => window.clearInterval(timer);
+  }, [deadline]);
+
+  function start(seconds: number, limited = false, email?: string) {
+    setWait({ until: Date.now() + seconds * 1_000, seconds, limited, email });
+  }
+
+  function handleError(error: unknown) {
+    if (!(error instanceof GraphQLRequestError) || error.retryAfterSeconds === undefined) return false;
+    start(error.retryAfterSeconds, true);
+    return true;
+  }
+
+  return {
+    start,
+    handleError,
+    clear: () => setWait(null),
+    remaining: (email?: string) => wait && (wait.email === undefined || wait.email === email) ? wait.seconds : 0,
+    waiting: (email?: string) => Boolean(wait && (wait.email === undefined || wait.email === email) && wait.until > Date.now()),
+    limited: wait?.limited ?? false,
+  };
+}
+
+export function AuthRateLimitNotice({ seconds, action = "request another code" }: { seconds: number; action?: string }) {
+  if (seconds <= 0) return null;
+  return (
+    <div role="status" className="mt-3 rounded-lg border border-warning/25 bg-warning/5 px-3 py-2 text-sm text-foreground">
+      Too many attempts. You can {action} in <span className="font-medium tabular-nums" aria-live="off">{formatRetryWait(seconds)}</span>.
+    </div>
+  );
+}
+
 function notifyOtpDelivery(status: EmailDeliveryStatus) {
   if (status === "ACCEPTED") {
-    toast.success("A verification code has been sent to your email.");
+    toast.success("Your verification email was accepted for delivery. Check your inbox.");
   } else if (status === "QUEUED") {
-    toast.success("Your verification code is being sent. Check your inbox shortly.");
+    toast.success("Your verification email is queued. Check your inbox shortly.");
   } else if (status === "FAILED") {
     toast.warning("The code could not be sent. Please try resending it.");
   } else {
@@ -95,31 +143,24 @@ function useAuthOtpChallenge(mode: AuthOtpMode) {
     (storedChallenge?.challengeId === dismissedChallengeId ? null : storedChallenge);
   const showOtpStep = challenge !== null;
   const [resending, setResending] = useState(false);
-  const [resendAvailableAt, setResendAvailableAt] = useState(0);
-  const [now, setNow] = useState(0);
+  const [resendError, setResendError] = useState("");
+  const resendInFlight = useRef(false);
+  const retry = useRetryCooldown();
 
   useEffect(() => {
     if (!snapshot || storedChallenge) return;
     clearPendingAuthOtp(mode);
     toast.warning("The saved verification step was invalid. Please start again.");
   }, [mode, snapshot, storedChallenge]);
-
-
-
-  useEffect(() => {
-    if (!resendAvailableAt) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 250);
-    return () => window.clearInterval(timer);
-  }, [resendAvailableAt]);
-
   const begin = (next: PendingAuthOtp, status: EmailDeliveryStatus) => {
     setMemoryChallenge(next);
     setDismissedChallengeId(null);
     if (!savePendingAuthOtp(mode, next)) {
       toast.warning("This tab could not save your verification step. Keep it open until you verify.");
     }
-    setNow(Date.now());
-    setResendAvailableAt(status === "ACCEPTED" || status === "QUEUED" ? Date.now() + 60_000 : 0);
+    setResendError("");
+    if (status === "ACCEPTED" || status === "QUEUED") retry.start(CODE_REQUEST_COOLDOWN_SECONDS);
+    else retry.clear();
     notifyOtpDelivery(status);
   };
 
@@ -130,21 +171,23 @@ function useAuthOtpChallenge(mode: AuthOtpMode) {
     }
     setMemoryChallenge(null);
     setDismissedChallengeId(currentChallengeId ?? null);
-    setResendAvailableAt(0);
+    setResendError("");
+    retry.clear();
   };
 
   const resend = async () => {
-    if (!challenge || resending || now < resendAvailableAt) return;
+    if (!challenge || resendInFlight.current || retry.waiting()) return;
+    resendInFlight.current = true;
     setResending(true);
-    setNow(Date.now());
+    setResendError("");
     try {
       const result = await authService.resendAuthOtp(challenge.challengeId);
-      setResendAvailableAt(Date.now() + 60_000);
+      retry.start(CODE_REQUEST_COOLDOWN_SECONDS);
       notifyOtpDelivery(result.emailDeliveryStatus);
     } catch (error) {
-      setResendAvailableAt(Date.now() + 60_000);
-      showErrorToast(error);
+      if (!retry.handleError(error)) setResendError(getErrorMessage(error));
     } finally {
+      resendInFlight.current = false;
       setResending(false);
     }
   };
@@ -154,7 +197,9 @@ function useAuthOtpChallenge(mode: AuthOtpMode) {
     challenge,
     clear,
     resend,
-    resendWaitSeconds: now === 0 ? 0 : Math.max(0, Math.ceil((resendAvailableAt - now) / 1000)),
+    resendWaitSeconds: retry.remaining(),
+    resendRateLimited: retry.limited,
+    resendError,
     resending,
     showOtpStep,
   };
@@ -172,6 +217,8 @@ export function AuthOtpStep({
   challenge,
   resending,
   resendWaitSeconds,
+  resendRateLimited = false,
+  resendError,
   onResend,
   onStartOver,
   onVerify,
@@ -181,12 +228,16 @@ export function AuthOtpStep({
   challenge: PendingAuthOtp;
   resending: boolean;
   resendWaitSeconds: number;
+  resendRateLimited?: boolean;
+  resendError?: string;
   onResend: () => void;
   onStartOver: () => void;
   onVerify: (code: string) => Promise<void>;
   inWorkspace?: boolean;
 }) {
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
+  const verifyRetry = useRetryCooldown();
+  const verifyWaitSeconds = verifyRetry.remaining();
   const { control, handleSubmit, setError, clearErrors, reset, formState: { errors, isSubmitting } } = useForm<AuthOtpFormValues>({
     resolver: zodResolver(authOtpSchema),
     defaultValues: { code: "" },
@@ -197,10 +248,13 @@ export function AuthOtpStep({
   }, [errors.code]);
 
   const submit = async ({ code }: AuthOtpFormValues) => {
+    if (verifyRetry.waiting()) return;
     try {
       await onVerify(code);
     } catch (error) {
-      if (error instanceof GraphQLRequestError && error.message === "Invalid or expired verification code") {
+      if (verifyRetry.handleError(error)) {
+        clearErrors("code");
+      } else if (error instanceof GraphQLRequestError && error.message === "Invalid or expired verification code") {
         reset({ code: "" });
         setError("code", { type: "server", message: "That code is incorrect or expired. Check your email and try again." });
       } else {
@@ -294,21 +348,24 @@ export function AuthOtpStep({
             )}
           />
         </div>
-        <Button className="w-full" size="lg" type="submit" disabled={isSubmitting || resending}>
+        {verifyRetry.limited && <AuthRateLimitNotice seconds={verifyWaitSeconds} action="verify your code again" />}
+        <Button className="w-full" size="lg" type="submit" disabled={isSubmitting || resending || verifyWaitSeconds > 0}>
           {isSubmitting ? <LoaderCircle className="animate-spin" size={17} /> : null}
-          {isSubmitting ? "Verifying…" : "Verify and continue"}
+          {isSubmitting ? "Verifying…" : verifyWaitSeconds > 0 ? `Verify in ${formatRetryWait(verifyWaitSeconds)}` : "Verify and continue"}
           {!isSubmitting ? <ArrowRight size={17} /> : null}
         </Button>
       </form>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
-        <Button type="button" variant="ghost" size="sm" onClick={onResend} disabled={resending || resendWaitSeconds > 0}>
+        <Button type="button" variant="ghost" size="sm" onClick={onResend} disabled={resending || isSubmitting || resendWaitSeconds > 0}>
           {resending ? <LoaderCircle className="animate-spin" size={15} /> : null}
-          {resending ? "Sending code…" : resendWaitSeconds > 0 ? `Resend in ${resendWaitSeconds}s` : "Resend code"}
+          {resending ? "Sending code…" : resendWaitSeconds > 0 ? `Resend in ${formatRetryWait(resendWaitSeconds)}` : "Resend code"}
         </Button>
         <button type="button" className="font-medium text-primary hover:underline disabled:opacity-60" disabled={resending || isSubmitting} onClick={onStartOver}>
           {mode === "signup" ? "Change account details" : mode === "change" ? "Edit password details" : mode === "login" ? "Use a different account" : "Start over"}
         </button>
       </div>
+      {resendRateLimited && <AuthRateLimitNotice seconds={resendWaitSeconds} />}
+      {resendError && <p role="alert" className="mt-3 text-sm text-destructive">{resendError}</p>}
     </div>
   );
 }
@@ -353,6 +410,8 @@ export function LoginForm() {
         challenge={otp.challenge}
         resending={otp.resending}
         resendWaitSeconds={otp.resendWaitSeconds}
+        resendRateLimited={otp.resendRateLimited}
+        resendError={otp.resendError}
         onResend={otp.resend}
         onStartOver={otp.clear}
         onVerify={verify}
@@ -440,6 +499,8 @@ export function SignupForm() {
         challenge={otp.challenge}
         resending={otp.resending}
         resendWaitSeconds={otp.resendWaitSeconds}
+        resendRateLimited={otp.resendRateLimited}
+        resendError={otp.resendError}
         onResend={otp.resend}
         onStartOver={otp.clear}
         onVerify={verify}
@@ -515,40 +576,34 @@ export function SignupForm() {
 export function useAccountCode(request: (email: string) => Promise<string>) {
   const [challenge, setChallenge] = useState<PendingAuthOtp | null>(null);
   const [pending, setPending] = useState(false);
-  const [availableAt, setAvailableAt] = useState(0);
-  const [remaining, setRemaining] = useState(0);
   const [error, setError] = useState("");
-  const [lastRequestedEmail, setLastRequestedEmail] = useState("");
-  useEffect(() => {
-    if (!availableAt) return;
-    const tick = () => setRemaining(Math.max(0, Math.ceil((availableAt - Date.now()) / 1000)));
-    const timer = window.setInterval(tick, 500);
-    return () => window.clearInterval(timer);
-  }, [availableAt]);
+  const inFlight = useRef(false);
+  const retry = useRetryCooldown();
 
   const send = async (email: string) => {
-    if (pending) return;
     const normalizedEmail = email.trim().toLowerCase();
-    if (remaining > 0 && lastRequestedEmail === normalizedEmail) {
-      setError(`Wait ${remaining} seconds before requesting another code.`);
-      return;
-    }
+    if (inFlight.current || retry.waiting(normalizedEmail)) return;
+    inFlight.current = true;
     setPending(true);
     setError("");
     try {
       const challengeId = await request(normalizedEmail);
       setChallenge({ email: normalizedEmail, challengeId });
-      setLastRequestedEmail(normalizedEmail);
-      setAvailableAt(Date.now() + 60_000);
-      setRemaining(60);
+      retry.start(CODE_REQUEST_COOLDOWN_SECONDS, false, normalizedEmail);
     } catch (error) {
-      setError(getErrorMessage(error));
+      if (!retry.handleError(error)) setError(getErrorMessage(error));
     } finally {
+      inFlight.current = false;
       setPending(false);
     }
   };
 
-  return { challenge, pending, remaining, send, error, clear: () => { setError(""); setChallenge(null); } };
+  return {
+    challenge, pending, send, error, rateLimited: retry.limited,
+    remaining: retry.remaining(challenge?.email),
+    remainingFor: (email: string) => retry.remaining(email.trim().toLowerCase()),
+    clear: () => { setError(""); setChallenge(null); },
+  };
 }
 
 export function ForgotPasswordForm({ accountEmail }: { accountEmail?: string }) {
@@ -557,17 +612,19 @@ export function ForgotPasswordForm({ accountEmail }: { accountEmail?: string }) 
   const [token, setToken] = useState<string | null>(null);
   const [complete, setComplete] = useState(false);
   const headingLevel = accountEmail ? "h2" : "h1";
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ForgotPasswordFormValues>({
+  const { register, control, handleSubmit, formState: { errors, isSubmitting } } = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { email: accountEmail ?? "" },
   });
+  const email = useWatch({ control, name: "email" });
+  const requestWaitSeconds = flow.remainingFor(email);
 
   return <div>
     <AuthSteps labels={["Email address", "Email code", "New password"]} current={complete ? 3 : token ? 2 : challenge ? 1 : 0} />
     <div key={complete ? "complete" : token ? "password" : challenge ? "code" : "email"} className="surface-enter">
       {complete ? <PasswordUpdated headingLevel={headingLevel} /> : token ? <PasswordResetFields token={token} headingLevel={headingLevel} onComplete={() => { setToken(null); flow.clear(); setComplete(true); }} /> : challenge ? (
         <AuthOtpStep key={challenge.challengeId} mode="recovery" inWorkspace={Boolean(accountEmail)} challenge={challenge}
-          resending={flow.pending} resendWaitSeconds={flow.remaining}
+          resending={flow.pending} resendWaitSeconds={flow.remaining} resendRateLimited={flow.rateLimited}
           onStartOver={flow.clear} onResend={() => void flow.send(challenge.email)}
           onVerify={async (code) => {
             setToken(await authService.verifyPasswordResetCode(challenge.challengeId, code));
@@ -576,7 +633,10 @@ export function ForgotPasswordForm({ accountEmail }: { accountEmail?: string }) 
         <AuthHeading level={headingLevel} eyebrow="Step 1 of 3" title="Reset your password" description={accountEmail ? "Request a six-digit code for the email on your account." : "Enter your account email to request a six-digit reset code."} />
         <form className="space-y-5" onSubmit={handleSubmit(({ email }) => flow.send(email))} noValidate>
           <FormField id="recoveryEmail" label="Email address" type="email" autoComplete="email" placeholder="you@company.com" readOnly={Boolean(accountEmail)} error={errors.email?.message} {...register("email")} />
-          <SubmitButton pending={isSubmitting}>Request reset code</SubmitButton>
+          {flow.rateLimited && <AuthRateLimitNotice seconds={requestWaitSeconds} />}
+          <SubmitButton pending={isSubmitting || flow.pending} disabled={requestWaitSeconds > 0}>
+            {requestWaitSeconds > 0 ? `Request in ${formatRetryWait(requestWaitSeconds)}` : "Request reset code"}
+          </SubmitButton>
         </form>
       </>}
     </div>
@@ -603,6 +663,8 @@ export function ResetPasswordForm() {
 
 function PasswordResetFields({ token, onComplete, headingLevel }: { token: string | null; onComplete?: () => void; headingLevel?: "h1" | "h2" }) {
   const router = useRouter();
+  const retry = useRetryCooldown();
+  const waitSeconds = retry.remaining();
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
@@ -610,7 +672,7 @@ function PasswordResetFields({ token, onComplete, headingLevel }: { token: strin
   });
 
   const onSubmit = async ({ newPassword }: ResetPasswordFormValues) => {
-    if (!token) return;
+    if (!token || retry.waiting()) return;
     try {
       await authService.resetPassword(token, newPassword);
       if (onComplete) {
@@ -620,7 +682,7 @@ function PasswordResetFields({ token, onComplete, headingLevel }: { token: strin
       toast.success("Password updated. Sign in with your new password.");
       router.replace("/login");
     } catch (error) {
-      showErrorToast(error);
+      if (!retry.handleError(error)) showErrorToast(error);
     }
   };
 
@@ -654,7 +716,10 @@ function PasswordResetFields({ token, onComplete, headingLevel }: { token: strin
             error={errors.confirmPassword?.message}
             {...register("confirmPassword")}
           />
-          <SubmitButton pending={isSubmitting}>Update password</SubmitButton>
+          {retry.limited && <AuthRateLimitNotice seconds={waitSeconds} action="try updating your password again" />}
+          <SubmitButton pending={isSubmitting} disabled={waitSeconds > 0}>
+            {waitSeconds > 0 ? `Try again in ${formatRetryWait(waitSeconds)}` : "Update password"}
+          </SubmitButton>
         </form>
       )}
       {!onComplete && <Link href="/login" className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
@@ -697,17 +762,21 @@ function AccountEmailVerification() {
     </div>;
   }
   const challenge = flow.challenge;
+  const requestWaitSeconds = flow.remainingFor(user.email);
   return <div>
     <AuthSteps labels={["Request code", "Verify email"]} current={challenge ? 1 : 0} />
     {challenge ? <AuthOtpStep key={challenge.challengeId} mode="email" challenge={challenge}
-      resending={flow.pending} resendWaitSeconds={flow.remaining} onStartOver={flow.clear}
+      resending={flow.pending} resendWaitSeconds={flow.remaining} resendRateLimited={flow.rateLimited} onStartOver={flow.clear}
       onResend={() => void flow.send(user.email)} onVerify={async (code) => {
         await authService.verifyEmailCode(challenge.challengeId, code);
         setVerified(true);
         await queryClient.invalidateQueries({ queryKey: userQueryKeys.profile });
       }} /> : <>
       <AuthHeading eyebrow="Step 1 of 2" title="Verify your email" description={"Request a six-digit verification code for " + maskEmail(user.email) + "."} />
-      <Button onClick={() => void flow.send(user.email)} disabled={flow.pending}>{flow.pending ? "Requesting…" : "Request verification code"}</Button>
+      <Button onClick={() => void flow.send(user.email)} disabled={flow.pending || requestWaitSeconds > 0}>
+        {flow.pending ? "Requesting…" : requestWaitSeconds > 0 ? `Request in ${formatRetryWait(requestWaitSeconds)}` : "Request verification code"}
+      </Button>
+      {flow.rateLimited && <AuthRateLimitNotice seconds={requestWaitSeconds} />}
     </>}
     {flow.error && <p role="alert" className="mt-4 text-sm text-destructive">{flow.error}</p>}
   </div>;
