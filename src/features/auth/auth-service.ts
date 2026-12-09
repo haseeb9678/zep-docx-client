@@ -3,6 +3,7 @@ import type {
   AuthChallengePayload,
   AuthIdentity,
   AuthPayload,
+  AuthRegistrationResult,
   AuthSession,
 } from "@/types/api";
 import type {
@@ -18,6 +19,7 @@ const AUTH_USER_FIELDS = `
 const SIGN_IN = `
   mutation SignIn($input: LoginInput!) {
     signIn(input: $input) {
+      emailVerified
       session { accessToken emailDeliveryStatus ${AUTH_USER_FIELDS} }
       challenge { challengeId emailDeliveryStatus }
     }
@@ -29,6 +31,12 @@ const REGISTER = `
     register(input: $input) {
       challengeId
       emailDeliveryStatus
+      emailVerified
+      session {
+        accessToken
+        emailDeliveryStatus
+        ${AUTH_USER_FIELDS}
+      }
     }
   }
 `;
@@ -45,7 +53,7 @@ const VERIFY_AUTH_OTP = `
 
 export const authService = {
   async login(input: LoginFormValues) {
-    const result = await graphqlRequest<{ signIn: { session: AuthPayload | null; challenge: AuthChallengePayload | null } }>(SIGN_IN, {
+    const result = await graphqlRequest<{ signIn: { session: AuthPayload | null; challenge: AuthChallengePayload | null; emailVerified: boolean } }>(SIGN_IN, {
       variables: { input },
       accessToken: null,
       retryAuthentication: false,
@@ -53,14 +61,14 @@ export const authService = {
     return result.signIn;
   },
 
-  async register(input: SignupFormValues): Promise<AuthChallengePayload> {
+  async register(input: SignupFormValues): Promise<AuthRegistrationResult> {
     const registration = {
       firstName: input.firstName,
       lastName: input.lastName?.trim() || undefined,
       email: input.email,
       password: input.password,
     };
-    const result = await graphqlRequest<{ register: AuthChallengePayload }>(REGISTER, {
+    const result = await graphqlRequest<{ register: AuthRegistrationResult }>(REGISTER, {
       variables: { input: registration },
       accessToken: null,
       retryAuthentication: false,

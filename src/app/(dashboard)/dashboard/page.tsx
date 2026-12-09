@@ -78,7 +78,7 @@ export default function DashboardPage() {
       <div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href="/templates?create=1"><Shapes size={16} /> Create template</Link></Button><NewDocumentButton /></div>
     </section>
     {user && !user.emailVerifiedAt && <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/25 bg-warning/5 p-3">
-      <p className="flex min-w-0 items-center gap-2 break-all text-sm"><MailCheck size={17} className="shrink-0 text-warning" /> Verify {user.email}</p>
+      <p className="flex min-w-0 items-center gap-2 break-all text-sm"><MailCheck size={17} className="shrink-0 text-warning" /> Email not verified: {user.email}</p>
       <Button size="sm" variant="outline" asChild><Link href="/verify-email">Verify email</Link></Button>
     </section>}
     <section aria-label="Envelope metrics">

@@ -1,11 +1,11 @@
-import { Suspense } from "react";
-import { LoadingState } from "@/components/shared/loading-state";
 import { VerifyEmailForm } from "@/features/auth/auth-forms";
 
-export default function VerifyEmailPage() {
-  return (
-    <Suspense fallback={<LoadingState label="Loading email verification" />}>
-      <VerifyEmailForm />
-    </Suspense>
-  );
+export default async function VerifyEmailPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const rawToken = (await searchParams).token;
+  const token = typeof rawToken === "string" ? rawToken : null;
+  return <VerifyEmailForm token={token} />;
 }

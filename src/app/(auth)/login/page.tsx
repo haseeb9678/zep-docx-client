@@ -1,21 +1,13 @@
-"use client";
-
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
 import { GuestGate } from "@/components/layouts/guest-gate";
-import { LoadingState } from "@/components/shared/loading-state";
 import { LoginForm } from "@/features/auth/auth-forms";
 
-export default function LoginPage() {
-  return (
-    <Suspense fallback={<LoadingState label="Loading sign in" />}>
-      <LoginContent />
-    </Suspense>
-  );
-}
-
-function LoginContent() {
-  const next = useSearchParams().get("next");
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const rawNext = (await searchParams).next;
+  const next = typeof rawNext === "string" ? rawNext : null;
   const redirectTo = next && /^\/(?![\/\\])/.test(next) && !/[\t\n\r\\]/.test(next) ? next : "/dashboard";
   return <GuestGate redirectTo={redirectTo}><LoginForm /></GuestGate>;
 }

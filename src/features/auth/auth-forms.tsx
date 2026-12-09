@@ -2,14 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, MailWarning } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { FormField } from "@/components/shared/form-field";
-import { AuthSteps } from "@/components/shared/auth-steps";
 import { PasswordField } from "@/components/shared/password-field";
 import { Button } from "@/components/ui/button";
 import { authService } from "@/features/auth/auth-service";
@@ -269,11 +268,13 @@ export function AuthOtpStep({
     <div>
       <AuthHeading
         level={inWorkspace ? "h2" : "h1"}
-        eyebrow={mode === "recovery" ? "Step 2 of 3" : mode === "login" ? "Email verification" : "Step 2 of 2"}
-        title="Check your email"
+        eyebrow={mode === "recovery" ? "Password recovery" : mode === "login" ? "Email not verified" : "Email verification"}
+        title={mode === "login" ? "Verify your email to continue" : "Check your email"}
         description={mode === "recovery"
           ? `If that address is eligible for a password reset, check ${maskEmail(challenge.email)} for a six-digit code.`
-          : `Enter the six-digit code for ${maskEmail(challenge.email)}. The code expires and can only be used once.`}
+          : mode === "login"
+            ? `Your email address is not verified. Enter the code sent to ${maskEmail(challenge.email)} to continue.`
+            : `Enter the six-digit code for ${maskEmail(challenge.email)}. The code expires and can only be used once.`}
       />
       <form className="space-y-5" onSubmit={handleSubmit(submit)} noValidate>
         <div className="space-y-2">
@@ -373,6 +374,7 @@ export function AuthOtpStep({
 }
 
 export function LoginForm() {
+  const router = useRouter();
   const otp = useAuthOtpChallenge("login");
   const setAccessToken = useAuthStore((state) => state.setAccessToken);
   const queryClient = useQueryClient();
@@ -381,17 +383,20 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
-  const finishSignIn = async (accessToken: string) => {
+  const finishSignIn = async (accessToken: string, emailVerified: boolean) => {
     otp.clear();
     setAccessToken(accessToken);
     await queryClient.invalidateQueries();
-    toast.success("Welcome back.");
+    toast.success(emailVerified ? "Welcome back." : "Signed in. Verify your email to continue.");
   };
 
   const onSubmit = async (input: LoginFormValues) => {
     try {
-      const { session, challenge } = await authService.login(input);
-      if (session) await finishSignIn(session.accessToken);
+      const { session, challenge, emailVerified } = await authService.login(input);
+      if (session) {
+        await finishSignIn(session.accessToken, emailVerified);
+        if (!emailVerified) router.replace("/settings/profile");
+      }
       else if (challenge) otp.begin({ challengeId: challenge.challengeId, email: input.email }, challenge.emailDeliveryStatus);
       else throw new Error("Could not start sign-in. Try again.");
     } catch (error) {
@@ -401,8 +406,8 @@ export function LoginForm() {
 
   const verify = async (code: string) => {
     if (!otp.challenge) return;
-    const { accessToken } = await authService.verifyAuthOtp(otp.challenge.challengeId, code);
-    await finishSignIn(accessToken);
+    const payload = await authService.verifyAuthOtp(otp.challenge.challengeId, code);
+    await finishSignIn(payload.accessToken, true);
   };
 
   if (otp.showOtpStep && otp.challenge) {
@@ -426,7 +431,7 @@ export function LoginForm() {
       <AuthHeading
         eyebrow="Sign in"
         title="Welcome back"
-        description="Sign in to your workspace. If your email still needs verification, we’ll send you a one-time code."
+        description="Sign in to your workspace. Verify your email before continuing if it has not been confirmed yet."
       />
       <OAuthButtons />
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -470,6 +475,7 @@ export function SignupForm() {
   const otp = useAuthOtpChallenge("signup");
   const setAccessToken = useAuthStore((state) => state.setAccessToken);
   const queryClient = useQueryClient();
+  const [signupEmail, setSignupEmail] = useState("");
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
     defaultValues: { firstName: "", lastName: "", email: "", password: "", confirmPassword: "" },
@@ -477,8 +483,24 @@ export function SignupForm() {
 
   const onSubmit = async (input: SignupFormValues) => {
     try {
-      const challenge = await authService.register(input);
-      otp.begin({ challengeId: challenge.challengeId, email: input.email }, challenge.emailDeliveryStatus);
+      const registration = await authService.register(input);
+      if (registration.session) {
+        otp.clear();
+        setAccessToken(registration.session.accessToken);
+        await queryClient.invalidateQueries();
+        toast.success("Your account is ready.");
+        router.replace("/dashboard");
+      } else if (registration.challengeId) {
+        otp.begin(
+          { challengeId: registration.challengeId, email: input.email },
+          registration.emailDeliveryStatus,
+        );
+      } else if (!registration.emailVerified) {
+        otp.clear();
+        setSignupEmail(input.email);
+      } else {
+        throw new Error("Could not complete signup. Try again.");
+      }
     } catch (error) {
       showErrorToast(error);
     }
@@ -510,12 +532,31 @@ export function SignupForm() {
     );
   }
 
+  if (signupEmail) {
+    return (
+      <div role="status" className="space-y-4">
+        <div className="flex items-center gap-2 rounded-xl border border-warning/25 bg-warning/5 px-3 py-2 text-sm font-medium text-warning">
+          <MailWarning size={17} aria-hidden="true" />
+          Email not verified
+        </div>
+        <AuthHeading
+          eyebrow="Email not verified"
+          title="Account created"
+          description={`Your account for ${signupEmail} is not verified yet. Sign in to verify your email before continuing.`}
+        />
+        <Button asChild className="w-full" size="lg">
+          <Link href="/login">Sign in to verify email <ArrowRight size={17} /></Link>
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div>
       <AuthHeading
         eyebrow="Get started"
         title="Create your account"
-        description="Create your account, then confirm your email with a one-time code."
+        description="Create your account to get started."
       />
       <OAuthButtons />
       <form className="space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -623,7 +664,6 @@ export function ForgotPasswordForm({ accountEmail }: { accountEmail?: string }) 
   const requestWaitSeconds = flow.remainingFor(email);
 
   return <div>
-    <AuthSteps labels={["Email address", "Email code", "New password"]} current={complete ? 3 : token ? 2 : challenge ? 1 : 0} />
     <div key={complete ? "complete" : token ? "password" : challenge ? "code" : "email"} className="surface-enter">
       {complete ? <PasswordUpdated headingLevel={headingLevel} /> : token ? <PasswordResetFields token={token} headingLevel={headingLevel} onComplete={() => { setToken(null); flow.clear(); setComplete(true); }} /> : challenge ? (
         <AuthOtpStep key={challenge.challengeId} mode="recovery" inWorkspace={Boolean(accountEmail)} challenge={challenge}
@@ -633,7 +673,7 @@ export function ForgotPasswordForm({ accountEmail }: { accountEmail?: string }) 
             setToken(await authService.verifyPasswordResetCode(challenge.challengeId, code));
           }} />
       ) : <>
-        <AuthHeading level={headingLevel} eyebrow="Step 1 of 3" title="Reset your password" description={accountEmail ? "Request a six-digit code for the email on your account." : "Enter your account email to request a six-digit reset code."} />
+        <AuthHeading level={headingLevel} eyebrow="Password recovery" title="Reset your password" description={accountEmail ? "Request a six-digit code for the email on your account." : "Enter your account email to request a six-digit reset code."} />
         <form className="space-y-5" onSubmit={handleSubmit(({ email }) => flow.send(email))} noValidate>
           <FormField id="recoveryEmail" label="Email address" type="email" autoComplete="email" placeholder="you@company.com" readOnly={Boolean(accountEmail)} error={errors.email?.message} {...register("email")} />
           {flow.rateLimited && <AuthRateLimitNotice seconds={requestWaitSeconds} />}
@@ -659,12 +699,11 @@ export function PasswordUpdated({ headingLevel }: { headingLevel: "h1" | "h2" })
   </div>;
 }
 
-export function ResetPasswordForm() {
-  const token = useSearchParams().get("token");
-  return <PasswordResetFields token={token} />;
+export function ResetPasswordForm({ token, loading = false }: { token: string | null; loading?: boolean }) {
+  return <PasswordResetFields token={token} loading={loading} />;
 }
 
-function PasswordResetFields({ token, onComplete, headingLevel }: { token: string | null; onComplete?: () => void; headingLevel?: "h1" | "h2" }) {
+function PasswordResetFields({ token, loading = false, onComplete, headingLevel }: { token: string | null; loading?: boolean; onComplete?: () => void; headingLevel?: "h1" | "h2" }) {
   const router = useRouter();
   const retry = useRetryCooldown();
   const waitSeconds = retry.remaining();
@@ -693,11 +732,11 @@ function PasswordResetFields({ token, onComplete, headingLevel }: { token: strin
     <div>
       <AuthHeading
         level={headingLevel}
-        eyebrow={onComplete ? "Step 3 of 3" : "Password recovery"}
+        eyebrow={onComplete ? "Password updated" : "Password recovery"}
         title="Choose a new password"
         description={onComplete ? "Email code verified. Choose a new password." : "The reset link can be used once."}
       />
-      {!token ? (
+      {!token && !loading ? (
         <div className="rounded-xl border border-warning/25 bg-warning/5 p-4 text-sm text-warning">
           This reset link is missing its token. Open the complete link from your email.
         </div>
@@ -721,7 +760,7 @@ function PasswordResetFields({ token, onComplete, headingLevel }: { token: strin
             {...register("confirmPassword")}
           />
           {retry.limited && <AuthRateLimitNotice seconds={waitSeconds} action="try updating your password again" />}
-          <SubmitButton pending={isSubmitting} disabled={waitSeconds > 0}>
+          <SubmitButton pending={isSubmitting} disabled={!token || waitSeconds > 0}>
             {waitSeconds > 0 ? `Try again in ${formatRetryWait(waitSeconds)}` : "Update password"}
           </SubmitButton>
         </form>
@@ -733,8 +772,7 @@ function PasswordResetFields({ token, onComplete, headingLevel }: { token: strin
   );
 }
 
-export function VerifyEmailForm() {
-  const token = useSearchParams().get("token");
+export function VerifyEmailForm({ token }: { token: string | null }) {
   return token ? <LegacyVerifyEmailForm token={token} /> : <AccountEmailVerification />;
 }
 
@@ -768,7 +806,6 @@ function AccountEmailVerification() {
   const challenge = flow.challenge;
   const requestWaitSeconds = flow.remainingFor(user.email);
   return <div>
-    <AuthSteps labels={["Request code", "Verify email"]} current={challenge ? 1 : 0} />
     {challenge ? <AuthOtpStep key={challenge.challengeId} mode="email" challenge={challenge}
       resending={flow.pending} resendWaitSeconds={flow.remaining} resendRateLimited={flow.rateLimited} onStartOver={flow.clear}
       onResend={() => void flow.send(user.email)} onVerify={async (code) => {
@@ -776,7 +813,7 @@ function AccountEmailVerification() {
         setVerified(true);
         await queryClient.invalidateQueries({ queryKey: userQueryKeys.profile });
       }} /> : <>
-      <AuthHeading eyebrow="Step 1 of 2" title="Verify your email" description={"Request a six-digit verification code for " + maskEmail(user.email) + "."} />
+      <AuthHeading eyebrow="Email not verified" title="Verify your email" description={"Request a six-digit verification code for " + maskEmail(user.email) + "."} />
       <Button onClick={() => void flow.send(user.email)} disabled={flow.pending || requestWaitSeconds > 0}>
         {flow.pending ? "Requesting…" : requestWaitSeconds > 0 ? `Request in ${formatRetryWait(requestWaitSeconds)}` : "Request verification code"}
       </Button>

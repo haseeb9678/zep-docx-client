@@ -2,12 +2,10 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Clock3, FileSignature, FileStack, FolderOpen, KeyRound, MailCheck, PenLine, Send, ShieldCheck } from "lucide-react";
-import { useCallback, useSyncExternalStore, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Brand, BrandMark } from "@/components/shared/brand";
 import { useReducedMotionPreference } from "@/components/providers/accessibility-provider";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { AuthSteps } from "@/components/shared/auth-steps";
-import { getAuthFlowStepSnapshot, subscribeToPendingAuthOtp } from "@/features/auth/auth-otp-state";
 
 export function AuthShell({
   children,
@@ -19,12 +17,6 @@ export function AuthShell({
   transitionKey?: string;
 }) {
   const reduceMotion = useReducedMotionPreference();
-  const subscribe = useCallback((onChange: () => void) => subscribeToPendingAuthOtp(onChange), []);
-  const getStepSnapshot = useCallback(
-    () => getAuthFlowStepSnapshot(mode === "signup" ? "signup" : "login"),
-    [mode],
-  );
-  const step = useSyncExternalStore(subscribe, getStepSnapshot, () => "details");
   const asideContent = {
     login: {
       eyebrow: "Welcome back",
@@ -117,9 +109,6 @@ export function AuthShell({
               </aside>
               <section className="surface-enter flex min-w-0 items-center justify-center p-5 sm:p-8 lg:justify-start lg:py-6 lg:pl-4 lg:pr-6">
                 <div className="w-full max-w-[30rem]">
-                  {mode === "signup" && (
-                    <AuthSteps labels={["Account details", "Email code"]} current={step === "verify" ? 1 : 0} />
-                  )}
                   {children}
                 </div>
               </section>

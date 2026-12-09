@@ -30,6 +30,13 @@ export interface AuthChallengePayload {
   emailDeliveryStatus: EmailDeliveryStatus;
 }
 
+export interface AuthRegistrationResult {
+  challengeId: string | null;
+  emailDeliveryStatus: EmailDeliveryStatus;
+  emailVerified: boolean;
+  session: AuthPayload | null;
+}
+
 export interface AuthSession {
   id: string;
   ipAddress: string | null;

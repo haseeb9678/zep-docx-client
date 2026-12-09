@@ -1,5 +1,5 @@
-import { AuthPageSkeleton } from "@/components/shared/page-loading-skeletons";
+import { ResetPasswordForm } from "@/features/auth/auth-forms";
 
 export default function Loading() {
-  return <AuthPageSkeleton label="Loading password reset" fieldCount={2} />;
+  return <ResetPasswordForm token={null} loading />;
 }

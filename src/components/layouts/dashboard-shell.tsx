@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Contact, FileStack, LayoutGrid, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings, Shapes } from "lucide-react";
+import { ChevronDown, Contact, FileStack, LayoutGrid, LogOut, MailWarning, Menu, PanelLeftClose, PanelLeftOpen, Plus, Settings, Shapes } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -11,6 +11,7 @@ import { WorkspaceSearch } from "@/components/layouts/workspace-search";
 import { Brand } from "@/components/shared/brand";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { UserAvatar } from "@/components/shared/user-avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -20,6 +21,7 @@ import { useCurrentUser } from "@/features/users/user-hooks";
 import { useAuthStore } from "@/stores/auth-store";
 import { useConnectivityStore } from "@/stores/connectivity-store";
 import { setSidebarCollapsed, subscribeSidebarPreference, useSidebarCollapsed } from "@/stores/sidebar-preference";
+import { LoadingState } from "@/components/shared/loading-state";
 
 type WorkspaceSection = {
   href: string;
@@ -197,10 +199,37 @@ function ConnectionNotice() {
 
 export function DashboardShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const userQuery = useCurrentUser();
+  const user = userQuery.data;
   const collapsed = useSyncExternalStore(subscribeSidebarPreference, useSidebarCollapsed(), () => false);
   const pathname = usePathname();
   const isEditor = /^\/envelopes\/[^/]+\/prepare\/?$/.test(pathname);
   const isDocumentList = pathname === "/envelopes";
+  const isProfilePage = normalizePathname(pathname) === "/settings/profile";
+  const workspaceContent = isProfilePage ? children
+    : userQuery.isPending ? <LoadingState label="Checking your email verification status" />
+      : userQuery.isError ? (
+        <section role="alert" className="mx-auto max-w-2xl rounded-2xl border bg-card p-6 text-center">
+          <h1 className="text-xl font-semibold">Could not check your account</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Retry to confirm your email verification status before continuing.</p>
+          <Button className="mt-4" variant="outline" onClick={() => void userQuery.refetch()}>Retry</Button>
+        </section>
+      )
+      : user && !user.emailVerifiedAt ? (
+        <section role="status" className="mx-auto flex min-h-72 max-w-2xl flex-col items-center justify-center rounded-2xl border bg-card px-6 py-10 text-center">
+          <span className="grid size-14 place-items-center rounded-2xl bg-warning/10 text-warning">
+            <MailWarning size={25} aria-hidden="true" />
+          </span>
+          <h1 className="mt-5 text-xl font-semibold">Verify your email to continue using services</h1>
+          <p className="mt-2 max-w-lg text-sm leading-6 text-muted-foreground">
+            {user.email} is not verified yet. Verify your email to access documents, templates, and other workspace services.
+          </p>
+          <Button asChild className="mt-5">
+            <Link href="/settings/profile">Verify your email</Link>
+          </Button>
+        </section>
+      )
+      : children;
   const section = navigation.find(({ href }) => pathname === href || pathname.startsWith(href + "/"))?.label ?? "Workspace";
   const PanelIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
 
@@ -209,7 +238,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       {isEditor ? (
         <main id="main-content" className="min-h-dvh min-w-0 bg-muted">
           <ConnectionNotice />
-          {children}
+          {workspaceContent}
         </main>
       ) : (
         <div className={`workspace-layout min-h-dvh bg-background lg:grid ${isDocumentList ? "document-list-layout" : ""} ${collapsed ? "lg:grid-cols-[76px_minmax(0,1fr)]" : "lg:grid-cols-[236px_minmax(0,1fr)]"}`}>
@@ -243,16 +272,19 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                   <PanelIcon size={18} />
                 </Button>
                 <span className="text-sm font-semibold">{section}</span>
+                {user && !user.emailVerifiedAt && (
+                  <Badge tone="warning" aria-label="Email not verified"><MailWarning size={12} /> Unverified</Badge>
+                )}
               </div>
               <div className="flex items-center gap-1">
-                <WorkspaceSearch />
+                {user?.emailVerifiedAt && <WorkspaceSearch />}
                 <ThemeToggle />
                 <AccountMenu compact />
               </div>
             </header>
             <ConnectionNotice />
             <main id="main-content" className="surface-enter mr-auto w-full max-w-[1920px] px-4 py-7 sm:px-7 sm:py-10 lg:px-8 2xl:px-10">
-              {children}
+              {workspaceContent}
             </main>
           </div>
         </div>

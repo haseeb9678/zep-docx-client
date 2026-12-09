@@ -1,5 +1,5 @@
-import { AuthPageSkeleton } from "@/components/shared/page-loading-skeletons";
+import { LoginForm } from "@/features/auth/auth-forms";
 
 export default function Loading() {
-  return <AuthPageSkeleton label="Loading sign in" fieldCount={2} />;
+  return <LoginForm />;
 }

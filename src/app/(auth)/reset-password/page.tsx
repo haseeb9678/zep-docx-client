@@ -1,11 +1,11 @@
-import { Suspense } from "react";
-import { LoadingState } from "@/components/shared/loading-state";
 import { ResetPasswordForm } from "@/features/auth/auth-forms";
 
-export default function ResetPasswordPage() {
-  return (
-    <Suspense fallback={<LoadingState label="Loading password reset" />}>
-      <ResetPasswordForm />
-    </Suspense>
-  );
+export default async function ResetPasswordPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
+  const rawToken = (await searchParams).token;
+  const token = typeof rawToken === "string" ? rawToken : null;
+  return <ResetPasswordForm token={token} />;
 }

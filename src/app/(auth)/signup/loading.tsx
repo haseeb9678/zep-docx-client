@@ -1,5 +1,5 @@
-import { AuthPageSkeleton } from "@/components/shared/page-loading-skeletons";
+import { SignupForm } from "@/features/auth/auth-forms";
 
 export default function Loading() {
-  return <AuthPageSkeleton label="Loading account registration" fieldCount={5} />;
+  return <SignupForm />;
 }
