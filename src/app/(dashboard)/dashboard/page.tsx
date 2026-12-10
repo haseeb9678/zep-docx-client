@@ -8,6 +8,7 @@ import { useState } from "react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/shared/skeleton";
 import { Button } from "@/components/ui/button";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DocumentRows, NewDocumentButton } from "@/features/envelopes/documents-workspace";
@@ -75,7 +76,9 @@ export default function DashboardPage() {
         <h1 className="mt-1 text-[clamp(1.55rem,4vw,2.5rem)] font-semibold leading-tight tracking-[-.045em]">{user?.firstName ? `Welcome, ${user.firstName}` : "Welcome to your workspace"}</h1>
         <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">See what needs a signature, what’s finalizing and what’s ready to download.</p>
       </div>
-      <div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href="/templates?create=1"><Shapes size={16} /> Create template</Link></Button><NewDocumentButton /></div>
+      <div className="flex flex-wrap items-center gap-2 ">
+        <Button asChild variant="outline"><Link href="/templates?create=1"><Shapes size={16} /> Create template</Link></Button>
+        <NewDocumentButton /></div>
     </section>
     {user && !user.emailVerifiedAt && <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/25 bg-warning/5 p-3">
       <p className="flex min-w-0 items-center gap-2 break-all text-sm"><MailCheck size={17} className="shrink-0 text-warning" /> Email not verified: {user.email}</p>
@@ -98,7 +101,7 @@ export default function DashboardPage() {
       }}>
         <p className="mb-3 flex items-center gap-2 text-sm font-semibold"><CalendarDays size={16} className="text-primary" aria-hidden="true" />Custom date range</p>
         <div className="grid items-end gap-3 sm:grid-cols-[minmax(8rem,12rem)_minmax(8rem,12rem)_auto] sm:justify-start">
-          {(["from", "through"] as const).map((key) => <label key={key} className="filter-field">{key === "from" ? "From" : "Through"}
+          {(["from", "through"] as const).map((key) => <label key={key} className="filter-field"><span>{key === "from" ? "From" : "Through"}<RequiredMark /></span>
             <Input type="date" required className="h-11 min-w-0 text-sm" value={custom[key]} onChange={(event) => setCustom({ ...custom, [key]: event.target.value })} /></label>)}
           <Button className="gradient-action h-11" type="submit" disabled={!customValid}>Apply range</Button>
         </div>

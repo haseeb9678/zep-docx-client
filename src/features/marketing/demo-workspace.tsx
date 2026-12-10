@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useState } from "react";
-import { ArrowDownToLine, ArrowRight, Check, FileText, Move, PenLine, RotateCcw } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, Check, FileText, FileUp, Move, PenLine, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SamplePaper } from "./product-preview";
@@ -62,7 +62,8 @@ export default function DemoWorkspace() {
         <div className="flex min-h-56 min-w-0 flex-col justify-center rounded-xl border p-4 sm:p-6">
           <TabsContent value="0" className="space-y-3"><h3 className="text-xl font-semibold">Start with a PDF</h3><p className="text-sm text-muted-foreground">Use the sample or select a local PDF to try the upload step. The demo reads its name only and sends no data.</p>
             <div className="flex flex-wrap gap-2"><Button onClick={() => { setFile("Internship agreement"); next(); }}>Use sample PDF <ArrowRight size={15} /></Button>
-            <label className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border px-3 text-sm font-medium focus-within:ring-2 focus-within:ring-ring">Choose a PDF
+            <label className="inline-flex min-h-9 cursor-pointer items-center rounded-lg border px-3 text-sm font-medium focus-within:ring-2 focus-within:ring-ring">
+              <FileUp aria-hidden="true" className="me-2 size-4 text-muted-foreground" /> Choose a PDF
               <input type="file" className="sr-only" accept="application/pdf,.pdf" onChange={(event) => { const selected = event.target.files?.[0]; if (selected && /\.pdf$/i.test(selected.name)) { setFile(selected.name); next(); } }} />
             </label></div></TabsContent>
           <TabsContent value="1" className="space-y-3"><h3 className="text-xl font-semibold">Add two signers</h3>

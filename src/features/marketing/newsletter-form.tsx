@@ -3,6 +3,7 @@
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { Input } from "@/components/ui/input";
 import { clientEnv } from "@/lib/env";
 
@@ -46,10 +47,10 @@ export function NewsletterForm() {
     </p> : <>
       <div className="grid gap-2 min-[480px]:grid-cols-[minmax(0,1fr)_auto]">
         <label className="min-w-0">
-          <span className="sr-only">Email address for product updates</span>
+          <span className="mb-1.5 block text-sm font-medium">Email address<RequiredMark /></span>
           <Input type="email" name="email" autoComplete="email" placeholder="you@example.com" className="h-12 bg-card" required maxLength={320} readOnly={pending} />
         </label>
-        <Button className="gradient-action h-12 rounded-xl px-5" type="submit" disabled={pending}>
+        <Button className="gradient-action h-12 self-end rounded-xl px-5" type="submit" disabled={pending}>
           {pending ? "Subscribing…" : "Subscribe"}<ArrowRight size={16} aria-hidden="true" />
         </Button>
       </div>

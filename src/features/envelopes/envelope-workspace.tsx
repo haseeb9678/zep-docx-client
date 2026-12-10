@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldAdornment } from "@/components/ui/field-adornment";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import {
@@ -17,7 +18,11 @@ import {
   Pencil,
   ShieldCheck,
   Trash2,
+  MessageSquareText,
+  Palette,
+  UserRound,
   UserRoundPlus,
+  UsersRound,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -37,6 +42,11 @@ import { EnvelopeActivityPanel } from "@/features/activity/envelope-activity-pan
 import { useEnvelopeDetail } from "@/features/envelopes/envelope-hooks";
 import { envelopeDetailService } from "@/features/envelopes/envelope-detail-service";
 import { envelopeQueryKeys } from "@/features/envelopes/envelope-hooks";
+import { RequiredMark } from "@/components/shared/required-mark";
+import { TemplateSteps } from "@/features/templates/template-steps";
+import { ContactPicker } from "@/features/contacts/contact-picker";
+import { contactName } from "@/features/contacts/contact-service";
+import { RecipientDot, recipientColor, recipientPalette } from "@/features/recipients/recipient-color";
 import { recipientService } from "@/features/recipients/recipient-service";
 import { invitationStatusLabel, revisionService, type RevisionDetail } from "@/features/revisions/revision-service";
 import { getErrorMessage } from "@/lib/graphql-client";
@@ -135,7 +145,7 @@ function RecipientRow({
         </span>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate text-sm font-semibold">{recipient.name}</p>
+            <p className="flex items-center gap-2 text-sm font-semibold"><RecipientDot recipient={recipient} /><span className="truncate">{recipient.name}</span></p>
             <Badge tone={statusTone(recipient.role)}>{recipient.role}</Badge>
             <Badge tone={statusTone(activity?.status ?? recipient.status)}>{activity?.status ?? recipient.status}</Badge>
           </div>
@@ -240,6 +250,8 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
   const [recipientName, setRecipientName] = useState("");
   const [recipientEmail, setRecipientEmail] = useState("");
   const [recipientRole, setRecipientRole] = useState<RecipientRole>("SIGNER");
+  const [colorIndex, setColorIndex] = useState<number>();
+  const editingVersion = useRef<number>(0);
   const [clearAssignedFields, setClearAssignedFields] = useState(false);
   const [clearFieldsOnReplace, setClearFieldsOnReplace] = useState(false);
   const [reason, setReason] = useState("");
@@ -249,6 +261,7 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
   const [integrityHash, setIntegrityHash] = useState("");
   const [artifactAction, setArtifactAction] = useState<string | null>(null);
   const sendKey = useRef<{ configurationVersion: number; key: string } | null>(null);
+  const fromTemplate = searchParams.get("fromTemplate") === "1";
   const sendRequested = searchParams.get("send") === "1";
   const sendDialogOpen = dialog === "send" || sendRequested;
   const voidKey = useRef<{ fingerprint: string; key: string } | null>(null);
@@ -268,7 +281,7 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
 
   const addRecipient = useMutation({
     mutationFn: () => {
-      const input = { name: recipientName.trim(), email: recipientEmail.trim(), role: recipientRole };
+      const input = { name: recipientName.trim(), email: recipientEmail.trim(), role: recipientRole, colorIndex };
       const fingerprint = JSON.stringify(input);
       if (addRecipientKey.current?.fingerprint !== fingerprint) {
         addRecipientKey.current = { fingerprint, key: crypto.randomUUID() };
@@ -281,6 +294,7 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
       setRecipientName("");
       setRecipientEmail("");
       setRecipientRole("SIGNER");
+      setColorIndex(undefined);
       toast.success("Recipient added.");
       await invalidate();
     },
@@ -306,9 +320,12 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
     mutationFn: async () => {
       if (!selectedRecipient) throw new Error("Choose a recipient to edit.");
       return recipientService.update(envelopeId, selectedRecipient.id, {
-        name: recipientName.trim(),
-        email: recipientEmail.trim(),
-        role: recipientRole,
+        ...(selectedRecipient.name !== recipientName.trim() && { name: recipientName.trim() }),
+        ...(selectedRecipient.email !== recipientEmail.trim() && { email: recipientEmail.trim() }),
+        ...(selectedRecipient.role !== recipientRole && { role: recipientRole }),
+        colorIndex,
+        expectedConfigurationVersion: editingVersion.current,
+        clearAssignedFields,
       });
     },
     onSuccess: async () => {
@@ -549,6 +566,9 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
     setRecipientName(recipient.name);
     setRecipientEmail(recipient.email);
     setRecipientRole(recipient.role);
+    setColorIndex(recipientPalette.indexOf(recipientColor(recipient)));
+    setClearAssignedFields(false);
+    editingVersion.current = envelope?.configurationVersion ?? 0;
     setDialog("edit");
   };
 
@@ -704,6 +724,7 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
             ) : (
               <div className="mt-4">
                 <PdfUploadPicker
+                  required
                   disabled={editingDisabled}
                   onUploaded={(asset, file) => handleUpload(asset.id, file.name, false)}
                 />
@@ -957,8 +978,8 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
                       }}
                     >
                       <label className="grid gap-2 text-xs font-medium">
-                        Verify supplied signed-PDF SHA-256
-                        <Input
+                        <span>Verify supplied signed-PDF SHA-256<RequiredMark /></span>
+                        <Input aria-required="true"
                           value={integrityHash}
                           onChange={(event) => setIntegrityHash(event.target.value)}
                           placeholder="64 hexadecimal characters"
@@ -996,6 +1017,7 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
               Confirm the recipients, signing order, and invitation for {envelope.title}.
             </DialogDescription>
           </DialogHeader>
+          {fromTemplate && <TemplateSteps step={3} conversion />}
           <div className="grid gap-5 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <section>
               <h3 className="text-sm font-semibold">People filling out this document</h3>
@@ -1031,14 +1053,16 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
               {envelope.status === "DRAFT" && <Link className="mt-2 inline-block text-xs font-medium text-primary underline" href={`/envelopes/${envelopeId}/setup?step=recipients`}>Edit recipients and order</Link>}
             </section>
             <section className="space-y-3">
-              <label className="grid gap-2 text-sm font-medium">Email subject
-                <Input maxLength={255} value={invitationDraft.subject ?? envelope.subject} disabled={send.isPending || editingDisabled}
+              <label className="grid gap-2 text-sm font-medium"><span>Email subject<RequiredMark /></span>
+                <Input icon={Mail} aria-required="true" maxLength={255} value={invitationDraft.subject ?? envelope.subject} disabled={send.isPending || editingDisabled}
                   onChange={(event) => setInvitationDraft((current) => ({ ...current, subject: event.target.value }))} />
               </label>
               <label className="grid gap-2 text-sm font-medium">Invitation message
-                <textarea className="min-h-36 rounded-lg border bg-background p-3 text-sm font-normal" maxLength={10_000}
-                  value={invitationDraft.message ?? envelope.message ?? ""} disabled={send.isPending || editingDisabled}
-                  onChange={(event) => setInvitationDraft((current) => ({ ...current, message: event.target.value }))} />
+                <FieldAdornment icon={MessageSquareText} multiline>
+                  <textarea className="min-h-36 rounded-lg border bg-background p-3 text-sm font-normal" maxLength={10_000}
+                    value={invitationDraft.message ?? envelope.message ?? ""} disabled={send.isPending || editingDisabled}
+                    onChange={(event) => setInvitationDraft((current) => ({ ...current, message: event.target.value }))} />
+                </FieldAdornment>
               </label>
               {validation && !validation.valid && (
                 <div role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 p-3">
@@ -1076,30 +1100,48 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
         if (!open) {
           setDialog(null);
           setSelectedRecipient(null);
+          setColorIndex(undefined);
         }
       }}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{dialog === "edit" ? "Edit recipient" : "Add recipient"}</DialogTitle>
             <DialogDescription>Recipient details are saved to the envelope configuration.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <label className="grid gap-2 text-sm font-medium">Name
-              <Input value={recipientName} maxLength={200} onChange={(event) => setRecipientName(event.target.value)} />
+            <ContactPicker name={recipientName} email={recipientEmail} disabled={editingDisabled || addRecipient.isPending || updateRecipient.isPending}
+              onSelect={(contact) => { setRecipientName(contactName(contact)); setRecipientEmail(contact.email); }} />
+            <label className="grid gap-2 text-sm font-medium"><span>Name<RequiredMark /></span>
+              <Input icon={UserRound} aria-required="true" value={recipientName} maxLength={200} onChange={(event) => setRecipientName(event.target.value)} />
             </label>
-            <label className="grid gap-2 text-sm font-medium">Email
-              <Input type="email" autoComplete="email" value={recipientEmail} maxLength={254} onChange={(event) => setRecipientEmail(event.target.value)} />
+            <label className="grid gap-2 text-sm font-medium"><span>Email<RequiredMark /></span>
+              <Input icon={Mail} aria-required="true" type="email" autoComplete="email" value={recipientEmail} maxLength={254} onChange={(event) => setRecipientEmail(event.target.value)} />
             </label>
-            <label className="grid gap-2 text-sm font-medium">Role
-              <select className="h-11 rounded-xl border bg-background px-3" value={recipientRole} onChange={(event) => setRecipientRole(event.target.value as RecipientRole)}>
-                <option value="SIGNER">Signer</option>
-                <option value="APPROVER">Approver</option>
-                <option value="CC">CC</option>
-              </select>
+            <label className="grid gap-2 text-sm font-medium"><span>Role<RequiredMark /></span>
+              <FieldAdornment icon={UsersRound}>
+                <select aria-required="true" className="h-11 rounded-xl border bg-background px-3" value={recipientRole} onChange={(event) => setRecipientRole(event.target.value as RecipientRole)}>
+                  <option value="SIGNER">Signer</option>
+                  <option value="APPROVER">Approver</option>
+                  <option value="CC">CC</option>
+                </select>
+              </FieldAdornment>
             </label>
+            <label className="grid gap-2 text-sm font-medium">Field color
+              <FieldAdornment icon={Palette}>
+                <select className="h-11 rounded-xl border bg-background px-3" value={colorIndex ?? "auto"}
+                  onChange={(event) => setColorIndex(event.target.value === "auto" ? undefined : Number(event.target.value))}>
+                  {dialog === "add" && <option value="auto">Automatic</option>}
+                  {recipientPalette.map(({ name }, index) => <option key={name} value={index}>{name}</option>)}
+                </select>
+              </FieldAdornment>
+            </label>
+            {dialog === "edit" && recipientRole === "CC" && selectedRecipient && fields.some(({ recipientId }) => recipientId === selectedRecipient.id) && (
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" aria-required="true" checked={clearAssignedFields}
+                onChange={(event) => setClearAssignedFields(event.target.checked)} /><span><Trash2 aria-hidden="true" className="me-2 inline-block size-4 align-text-bottom text-muted-foreground" />Clear this recipient’s working fields<RequiredMark /></span></label>
+            )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDialog(null)}>Cancel</Button>
+            <Button variant="outline" onClick={() => { setDialog(null); setColorIndex(undefined); }}>Cancel</Button>
             <Button
               disabled={!recipientName.trim() || !recipientEmail.trim() || addRecipient.isPending || updateRecipient.isPending || editingDisabled}
               onClick={() => dialog === "edit" ? updateRecipient.mutate() : addRecipient.mutate()}
@@ -1120,21 +1162,23 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
           </DialogHeader>
           <div className="space-y-4">
             <label className="grid gap-2 text-sm font-medium">
-              Envelope title
-              <Input value={envelopeTitle} maxLength={255} onChange={(event) => setEnvelopeTitle(event.target.value)} />
+              <span>Envelope title<RequiredMark /></span>
+              <Input icon={FileText} aria-required="true" value={envelopeTitle} maxLength={255} onChange={(event) => setEnvelopeTitle(event.target.value)} />
             </label>
             <label className="grid gap-2 text-sm font-medium">
-              Email subject
-              <Input value={envelopeSubject} maxLength={255} onChange={(event) => setEnvelopeSubject(event.target.value)} />
+              <span>Email subject<RequiredMark /></span>
+              <Input icon={Mail} aria-required="true" value={envelopeSubject} maxLength={255} onChange={(event) => setEnvelopeSubject(event.target.value)} />
             </label>
             <label className="grid gap-2 text-sm font-medium">
               Invitation message
-              <textarea
-                className="min-h-28 rounded-xl border bg-background px-3 py-2 text-sm"
-                value={envelopeMessage}
-                maxLength={10000}
-                onChange={(event) => setEnvelopeMessage(event.target.value)}
-              />
+              <FieldAdornment icon={MessageSquareText} multiline>
+                <textarea
+                  className="min-h-28 rounded-xl border bg-background px-3 py-2 text-sm"
+                  value={envelopeMessage}
+                  maxLength={10000}
+                  onChange={(event) => setEnvelopeMessage(event.target.value)}
+                />
+              </FieldAdornment>
             </label>
           </div>
           <DialogFooter>
@@ -1159,8 +1203,8 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
           </DialogHeader>
           {selectedRecipient && fields.some((field) => field.recipientId === selectedRecipient.id) && (
             <label className="flex items-start gap-3 rounded-xl border p-3 text-sm">
-              <input type="checkbox" checked={clearAssignedFields} onChange={(event) => setClearAssignedFields(event.target.checked)} />
-              <span>Also clear {fields.filter((field) => field.recipientId === selectedRecipient.id).length} currently assigned field(s).</span>
+              <input type="checkbox" aria-required="true" checked={clearAssignedFields} onChange={(event) => setClearAssignedFields(event.target.checked)} />
+              <span><Trash2 aria-hidden="true" className="me-2 inline-block size-4 align-text-bottom text-muted-foreground" />Also clear {fields.filter((field) => field.recipientId === selectedRecipient.id).length} currently assigned field(s).<RequiredMark /></span>
             </label>
           )}
           <DialogFooter>
@@ -1190,11 +1234,12 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
           </DialogHeader>
           {fields.length > 0 && (
             <label className="mb-4 flex items-start gap-3 rounded-xl border border-warning/30 bg-warning/5 p-3 text-sm">
-              <input type="checkbox" checked={clearFieldsOnReplace} onChange={(event) => setClearFieldsOnReplace(event.target.checked)} />
-              <span>Clear the {fields.length} working field(s) on the current document. This is required by the server.</span>
+              <input type="checkbox" aria-required="true" checked={clearFieldsOnReplace} onChange={(event) => setClearFieldsOnReplace(event.target.checked)} />
+              <span><Trash2 aria-hidden="true" className="me-2 inline-block size-4 align-text-bottom text-muted-foreground" />Clear the {fields.length} working field(s) on the current document.<RequiredMark /></span>
             </label>
           )}
           <PdfUploadPicker
+            required
             disabled={editingDisabled || (fields.length > 0 && !clearFieldsOnReplace)}
             onUploaded={(asset) => handleUpload(asset.id, asset.originalFilename, true)}
           />
@@ -1212,8 +1257,10 @@ export function EnvelopeWorkspace({ envelopeId }: { envelopeId: string }) {
             </DialogDescription>
           </DialogHeader>
           <label className="grid gap-2 text-sm font-medium">
-            Reason
-            <textarea className="min-h-24 rounded-xl border bg-background px-3 py-2" value={reason} maxLength={500} onChange={(event) => setReason(event.target.value)} />
+            <span>Reason<RequiredMark /></span>
+            <FieldAdornment icon={MessageSquareText} multiline>
+              <textarea aria-required="true" className="min-h-24 rounded-xl border bg-background px-3 py-2" value={reason} maxLength={500} onChange={(event) => setReason(event.target.value)} />
+            </FieldAdornment>
           </label>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialog(null)}>Cancel</Button>

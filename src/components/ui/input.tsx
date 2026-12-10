@@ -1,8 +1,10 @@
+import type { LucideIcon } from "lucide-react";
 import type { InputHTMLAttributes } from "react";
+import { FieldAdornment } from "@/components/ui/field-adornment";
 import { cn } from "@/lib/utils";
 
-export function Input({ className, type, ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return (
+export function Input({ className, type, icon, ...props }: InputHTMLAttributes<HTMLInputElement> & { icon?: LucideIcon }) {
+  const input = (
     <input
       type={type}
       className={cn(
@@ -12,4 +14,6 @@ export function Input({ className, type, ...props }: InputHTMLAttributes<HTMLInp
       {...props}
     />
   );
+
+  return icon ? <FieldAdornment icon={icon}>{input}</FieldAdornment> : input;
 }

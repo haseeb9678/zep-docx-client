@@ -102,6 +102,7 @@ export default function ProfileSettings() {
               <FormField
                 id="profile-first-name"
                 label="First name"
+                required
                 autoComplete="given-name"
                 error={profileForm.formState.errors.firstName?.message}
                 {...profileForm.register("firstName")}

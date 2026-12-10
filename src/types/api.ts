@@ -106,6 +106,7 @@ export interface EnvelopeRecipient {
   jobTitle: string | null;
   role: RecipientRole;
   signingOrder: number;
+  colorIndex?: number | null;
   status: RecipientStatus;
   viewedAt: string | null;
   signedAt: string | null;
@@ -190,6 +191,7 @@ export interface EnvelopeValidation {
 }
 
 export interface TemplateSummary {
+  recipientCount?: number | null;
   id: string;
   name: string;
   description: string | null;

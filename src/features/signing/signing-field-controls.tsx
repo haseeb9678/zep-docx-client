@@ -3,8 +3,10 @@
 import Image from "next/image";
 import { memo, useEffect, useRef } from "react";
 import { useStore } from "zustand";
-import { CalendarDays, Check, CircleAlert, FileSignature, LockKeyhole, SquareCheck, Type, type LucideIcon } from "lucide-react";
+import { AlignLeft, CalendarDays, Check, CircleAlert, CircleDot, FileSignature, Hash, ListFilter, LockKeyhole, Mail, SquareCheck, Type, UserRound, type LucideIcon } from "lucide-react";
+import { FieldAdornment } from "@/components/ui/field-adornment";
 import { Input } from "@/components/ui/input";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { Button } from "@/components/ui/button";
 import type { SigningField } from "./signing-service";
 import type { SigningDraft } from "./signing-draft";
@@ -20,15 +22,15 @@ const fieldControls: Record<SigningField["type"], {
   SIGNATURE: { kind: "signature", icon: FileSignature },
   INITIALS: { kind: "signature", icon: FileSignature },
   TEXT: { kind: "input" },
-  TEXTAREA: { kind: "textarea" },
-  FULL_NAME: { kind: "input", autoComplete: "name" },
-  EMAIL: { kind: "input", inputType: "email", autoComplete: "email" },
+  TEXTAREA: { kind: "textarea", icon: AlignLeft },
+  FULL_NAME: { kind: "input", icon: UserRound, autoComplete: "name" },
+  EMAIL: { kind: "input", icon: Mail, inputType: "email", autoComplete: "email" },
   DATE: { kind: "input", inputType: "date", icon: CalendarDays },
   DATE_SIGNED: { kind: "read-only", icon: CalendarDays },
-  NUMBER: { kind: "input", inputMode: "decimal" },
+  NUMBER: { kind: "input", icon: Hash, inputMode: "decimal" },
   CHECKBOX: { kind: "checkbox", icon: SquareCheck },
-  RADIO: { kind: "radio" },
-  DROPDOWN: { kind: "select" },
+  RADIO: { kind: "radio", icon: CircleDot },
+  DROPDOWN: { kind: "select", icon: ListFilter },
   ATTACHMENT: { kind: "read-only" },
 };
 
@@ -70,7 +72,7 @@ export const FieldOverlay = memo(function FieldOverlay({ field, draft, selected,
         : complete && field.type !== "CHECKBOX" && field.type !== "RADIO" ? <Check size={13} className="shrink-0" /> : <Icon size={13} className="shrink-0" />}
       <span className={`min-w-0 break-words ${field.type === "TEXTAREA" ? "whitespace-pre-wrap" : "truncate"}`}>
         {value.signature?.text || text || (field.type === "DATE_SIGNED" && isAssigned(field) ? "Date signed" : label)}
-        {!readOnly && field.required && !complete && <span aria-hidden="true"> *</span>}
+        {!readOnly && field.required && !complete && <RequiredMark className="text-red-700" />}
       </span>
     </>
   );
@@ -96,10 +98,10 @@ export function SigningFieldEditor({ field, draft, disabled, radioFields, onSign
   const id = `input-${field.fieldId}`;
   const stringValue = typeof value.input === "string" ? value.input : "";
   const errorId = `${id}-error`;
-  const props = { id, disabled, "aria-invalid": Boolean(error), "aria-describedby": error ? errorId : undefined };
+  const props = { id, disabled, "aria-required": field.required || undefined, "aria-invalid": Boolean(error), "aria-describedby": error ? errorId : undefined };
   const selectClass = "min-h-11 w-full rounded-lg border bg-background px-3 text-sm";
   const config = field.configuration ?? {};
-  const { kind, inputType = "text", inputMode, autoComplete = "off" } = fieldControls[field.type];
+  const { kind, icon = Type, inputType = "text", inputMode, autoComplete = "off" } = fieldControls[field.type];
 
   if (kind === "signature") return (
     <div className="space-y-2">
@@ -118,10 +120,12 @@ export function SigningFieldEditor({ field, draft, disabled, radioFields, onSign
     <div className="space-y-2">
       {kind === "checkbox" ? (
         <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-          <input {...props} type="checkbox" checked={value.input === true} onChange={(event) => change(event.target.checked)} className="size-5 accent-primary" /> Check this box
+          <input {...props} type="checkbox" checked={value.input === true} onChange={(event) => change(event.target.checked)} className="size-5 shrink-0 accent-primary" />
+          <SquareCheck aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" /> Check this box
         </label>
       ) : kind === "radio" ? (
-        <fieldset disabled={disabled} className="space-y-1">
+        <fieldset role="radiogroup" aria-required={field.required || radioFields.some((option) => option.required) || undefined}
+          disabled={disabled} className="space-y-1">
           <legend className="sr-only">{fieldLabel(field)}</legend>
           {(radioFields.length ? radioFields : [field]).map((option) => (
             <RadioOption key={option.fieldId} field={option} draft={draft} name={id} options={radioFields} />
@@ -130,14 +134,18 @@ export function SigningFieldEditor({ field, draft, disabled, radioFields, onSign
             onClick={() => radioFields.forEach((option) => draft.change(option, { input: null }))}>Clear selection</Button>}
         </fieldset>
       ) : kind === "select" ? (
-        <select {...props} value={stringValue} onChange={(event) => change(event.target.value || null)} className={selectClass}>
-          <option value="">Choose an option</option>
-          {fieldOptions(field).map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
-        </select>
+        <FieldAdornment icon={icon}>
+          <select {...props} value={stringValue} onChange={(event) => change(event.target.value || null)} className={selectClass}>
+            <option value="">Choose an option</option>
+            {fieldOptions(field).map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </FieldAdornment>
       ) : kind === "textarea" ? (
-        <textarea {...props} autoComplete="off" value={stringValue} placeholder={field.placeholder ?? ""} className="min-h-28 w-full rounded-lg border bg-background p-3 text-sm" onChange={(event) => change(event.target.value)} />
+        <FieldAdornment icon={icon} multiline>
+          <textarea {...props} autoComplete="off" value={stringValue} placeholder={field.placeholder ?? ""} className="min-h-28 w-full rounded-lg border bg-background p-3 text-sm" onChange={(event) => change(event.target.value)} />
+        </FieldAdornment>
       ) : kind === "input" && (
-        <Input {...props} value={stringValue} placeholder={field.placeholder ?? ""}
+        <Input {...props} icon={icon} value={stringValue} placeholder={field.placeholder ?? ""}
           type={inputType}
           inputMode={inputMode}
           min={field.type === "DATE" && typeof config.minimum === "string" ? config.minimum : undefined}

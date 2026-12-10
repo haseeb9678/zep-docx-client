@@ -2,12 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, CheckCircle2, LoaderCircle, MailWarning } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, LoaderCircle, MailWarning } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { FormField } from "@/components/shared/form-field";
 import { PasswordField } from "@/components/shared/password-field";
 import { Button } from "@/components/ui/button";
@@ -278,7 +279,9 @@ export function AuthOtpStep({
       />
       <form className="space-y-5" onSubmit={handleSubmit(submit)} noValidate>
         <div className="space-y-2">
-          <label className="text-sm font-medium" htmlFor="authOtpDigit0">Verification code</label>
+          <label className="text-sm font-medium" htmlFor="authOtpDigit0">
+            <KeyRound aria-hidden="true" className="me-2 inline-block size-4 align-text-bottom text-muted-foreground" />
+            Verification code<RequiredMark /></label>
           <Controller
             control={control}
             name="code"
@@ -300,6 +303,7 @@ export function AuthOtpStep({
                       autoFocus={index === 0}
                       maxLength={index === 0 ? 6 : 1}
                       aria-label={`Digit ${index + 1}`}
+                      required
                       aria-invalid={Boolean(fieldState.error)}
                       aria-describedby={fieldState.error ? "authOtpCode-error" : undefined}
                       value={field.value[index] ?? ""}
@@ -438,6 +442,7 @@ export function LoginForm() {
         <FormField
           id="email"
           label="Email address"
+          required
           type="email"
           autoComplete="email"
           placeholder="you@company.com"
@@ -446,7 +451,7 @@ export function LoginForm() {
         />
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label htmlFor="password" className="text-sm font-medium">Password</label>
+            <label htmlFor="password" className="text-sm font-medium">Password<RequiredMark /></label>
             <Link href="/forgot-password" className="text-xs font-semibold text-primary hover:underline">
               Forgot password?
             </Link>
@@ -454,6 +459,7 @@ export function LoginForm() {
           <PasswordField
             id="password"
             label=""
+            required
             autoComplete="current-password"
             placeholder="Enter your password"
             error={errors.password?.message}
@@ -564,6 +570,7 @@ export function SignupForm() {
           <FormField
             id="firstName"
             label="First name"
+            required
             autoComplete="given-name"
             placeholder="Alex"
             error={errors.firstName?.message}
@@ -581,6 +588,7 @@ export function SignupForm() {
         <FormField
           id="signupEmail"
           label="Email address"
+          required
           type="email"
           autoComplete="email"
           placeholder="you@company.com"
@@ -590,6 +598,7 @@ export function SignupForm() {
         <PasswordField
           id="signupPassword"
           label="Password"
+          required
           autoComplete="new-password"
           placeholder={`At least ${MIN_NEW_PASSWORD_LENGTH} characters`}
           hint={NEW_PASSWORD_HINT}
@@ -599,6 +608,7 @@ export function SignupForm() {
         <PasswordField
           id="confirmPassword"
           label="Confirm password"
+          required
           autoComplete="new-password"
           placeholder="Re-enter your password"
           error={errors.confirmPassword?.message}
@@ -675,7 +685,7 @@ export function ForgotPasswordForm({ accountEmail }: { accountEmail?: string }) 
       ) : <>
         <AuthHeading level={headingLevel} eyebrow="Password recovery" title="Reset your password" description={accountEmail ? "Request a six-digit code for the email on your account." : "Enter your account email to request a six-digit reset code."} />
         <form className="space-y-5" onSubmit={handleSubmit(({ email }) => flow.send(email))} noValidate>
-          <FormField id="recoveryEmail" label="Email address" type="email" autoComplete="email" placeholder="you@company.com" readOnly={Boolean(accountEmail)} error={errors.email?.message} {...register("email")} />
+          <FormField id="recoveryEmail" label="Email address" required={!accountEmail} type="email" autoComplete="email" placeholder="you@company.com" readOnly={Boolean(accountEmail)} error={errors.email?.message} {...register("email")} />
           {flow.rateLimited && <AuthRateLimitNotice seconds={requestWaitSeconds} />}
           <SubmitButton pending={isSubmitting || flow.pending} disabled={requestWaitSeconds > 0}>
             {requestWaitSeconds > 0 ? `Request in ${formatRetryWait(requestWaitSeconds)}` : "Request reset code"}
@@ -745,6 +755,7 @@ function PasswordResetFields({ token, loading = false, onComplete, headingLevel 
           <PasswordField
             id="newPassword"
             label="New password"
+            required
             autoComplete="new-password"
             placeholder={`At least ${MIN_NEW_PASSWORD_LENGTH} characters`}
             hint={NEW_PASSWORD_HINT}
@@ -754,6 +765,7 @@ function PasswordResetFields({ token, loading = false, onComplete, headingLevel 
           <PasswordField
             id="newPasswordConfirm"
             label="Confirm new password"
+            required
             autoComplete="new-password"
             placeholder="Re-enter your password"
             error={errors.confirmPassword?.message}

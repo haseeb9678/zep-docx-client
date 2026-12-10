@@ -3,6 +3,7 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useState, type InputHTMLAttributes } from "react";
 import { Input } from "@/components/ui/input";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { Label } from "@/components/ui/label";
 
 export function PasswordField({
@@ -23,7 +24,7 @@ export function PasswordField({
 
   return (
     <div className="space-y-2">
-      {label && <Label htmlFor={id}>{label}</Label>}
+      {label && <Label htmlFor={id}>{label}{(props.required || props["aria-required"] === true) && <RequiredMark />}</Label>}
       <div className="relative">
         <Input
           id={id}

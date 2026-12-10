@@ -1,13 +1,15 @@
 "use client";
 
+import { FieldAdornment } from "@/components/ui/field-adornment";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useStore } from "zustand";
 import {
   ArrowDownToLine, ArrowLeft, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, CircleHelp, Eye,
-  Minus, Plus, ShieldCheck,
+  Minus, Plus, ShieldCheck, MessageSquareText,
 } from "lucide-react";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { Button } from "@/components/ui/button";
 import { BrandMark } from "@/components/shared/brand";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -136,8 +138,8 @@ export function RecipientSigningPortal({ invitationToken }: { invitationToken: s
           <p className="mb-4 text-sm font-medium">For {session.recipient.name}</p>
           <p className="text-sm leading-6 text-muted-foreground">Use Next required to find your fields. You can review the full PDF before you confirm.</p>
           {!session.consentAccepted && <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-3 text-sm leading-5">
-            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-            <span className="max-h-36 overflow-auto whitespace-pre-wrap">{session.consentText ?? "I agree to use electronic records and signatures for this agreement."}</span>
+            <input type="checkbox" aria-required="true" className="mt-0.5 size-4 shrink-0 accent-primary" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+            <span className="max-h-36 overflow-auto whitespace-pre-wrap"><ShieldCheck aria-hidden="true" className="me-2 inline-block size-4 align-text-bottom text-muted-foreground" />{session.consentText ?? "I agree to use electronic records and signatures for this agreement."}<RequiredMark /></span>
           </label>}
           {consentError && <p role="alert" className="mt-3 text-sm text-destructive">We couldn’t record your consent. Try again or reopen the invitation.</p>}
           {!online && <p role="status" className="mt-3 text-sm text-warning">Reconnect to open the agreement.</p>}
@@ -457,6 +459,7 @@ function SigningWorkspace({ context: initialContext, fields: unorderedFields }: 
   const pageFields = fields.filter((field) => field.pageNumber === page);
   const pdfUsable = Boolean(pdfUrl) && pdfUrl === verifiedPdfUrl && !pdfMismatch && !documentQuery.isError;
   const selectionGroup = selection ? radioGroups.get(selection.radioGroupId ?? selection.fieldId) ?? [] : [];
+  const selectionRequired = Boolean(selection?.required || selectionGroup.some((field) => field.required));
   const reviewLabel = uncertainSubmission ? "Retry submission" : "Review and finish";
   const editor = selection ? <SigningFieldEditor key={selection.fieldId} field={selection} draft={draft} disabled={!canEdit} radioFields={selectionGroup}
     onSignature={() => { setSignatureField(selection); setSignatureDialogOpen(true); }} canReuse={isSignature(selection) && Boolean(appearances[selection.type as "SIGNATURE" | "INITIALS"])}
@@ -525,7 +528,8 @@ function SigningWorkspace({ context: initialContext, fields: unorderedFields }: 
             <Button size="sm" variant="secondary" disabled={busy} onClick={navigateRequired}>Next required <ArrowRight size={15} /></Button>
           </div>
           {selection && <section className="rounded-lg border p-3">
-            <label htmlFor={`input-${selection.fieldId}`} className="mb-2 block text-sm font-semibold">{fieldLabel(selection)}{selection.required && " · Required"}</label>
+            <label htmlFor={`input-${selection.fieldId}`} className="mb-2 block text-sm font-semibold">{fieldLabel(selection)}{selectionRequired && <RequiredMark />}
+              {selectionRequired && isSignature(selection) && <span className="sr-only"> (required)</span>}</label>
             {editor}
           </section>}
           <details className="rounded-lg border p-3">
@@ -555,8 +559,8 @@ function SigningWorkspace({ context: initialContext, fields: unorderedFields }: 
 
       <Dialog open={mobileFieldOpen && !!selection} onOpenChange={setMobileFieldOpen}>
         <DialogContent className="signing-mobile-sheet lg:hidden">
-          <DialogHeader><DialogTitle>{selection ? fieldLabel(selection) : "Field"}</DialogTitle>
-            <DialogDescription>Page {selection?.pageNumber}{selection?.required ? " · Required" : ""}</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{selection ? fieldLabel(selection) : "Field"}{selectionRequired && <RequiredMark />}</DialogTitle>
+            <DialogDescription>Page {selection?.pageNumber}{selectionRequired && <span className="sr-only">, required</span>}</DialogDescription></DialogHeader>
           {editor}
           <DialogFooter><Button size="sm" onClick={() => setMobileFieldOpen(false)}>Done</Button></DialogFooter>
         </DialogContent>
@@ -602,8 +606,10 @@ function SigningWorkspace({ context: initialContext, fields: unorderedFields }: 
           </>}
           {modal === "decline" && <>
             <label className="grid gap-2 text-sm">Reason (optional)
-              <textarea className="min-h-24 rounded-lg border bg-background p-3" value={declineReason} maxLength={500} disabled={busy || declineAttempted}
-                onChange={(event) => setDeclineReason(event.target.value)} />
+              <FieldAdornment icon={MessageSquareText} multiline>
+                <textarea className="min-h-24 rounded-lg border bg-background p-3" value={declineReason} maxLength={500} disabled={busy || declineAttempted}
+                  onChange={(event) => setDeclineReason(event.target.value)} />
+              </FieldAdornment>
             </label>
             {actionError && <p role="alert" className="mt-3 text-sm text-destructive">{actionError}</p>}
             <DialogFooter><Button variant="outline" disabled={busy} onClick={() => setModal(null)}>Cancel</Button>

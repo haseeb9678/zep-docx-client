@@ -2,7 +2,7 @@ import { graphqlRequest } from "@/lib/graphql-client";
 import type { EnvelopeRecipient, RecipientRole } from "@/types/api";
 
 const RECIPIENT_FIELDS = `
-  id envelopeId name email phone company jobTitle role signingOrder status
+  id envelopeId name email phone company jobTitle role signingOrder colorIndex status
   viewedAt signedAt declinedAt createdAt updatedAt
 `;
 
@@ -19,7 +19,7 @@ export const recipientService = {
 
   async add(
     envelopeId: string,
-    input: { name: string; email: string; role: RecipientRole },
+    input: { name: string; email: string; role: RecipientRole; colorIndex?: number },
     idempotencyKey: string,
   ) {
     const result = await graphqlRequest<{
@@ -42,7 +42,7 @@ export const recipientService = {
   async update(
     envelopeId: string,
     recipientId: string,
-    input: { name?: string; email?: string; role?: RecipientRole },
+    input: { name?: string; email?: string; role?: RecipientRole; colorIndex?: number; expectedConfigurationVersion?: number; clearAssignedFields?: boolean },
   ) {
     const result = await graphqlRequest<{
       updateRecipient: { recipient: EnvelopeRecipient | null; configurationVersion: number };

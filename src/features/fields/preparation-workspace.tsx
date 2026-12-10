@@ -1,5 +1,6 @@
 "use client";
 
+import { FieldAdornment } from "@/components/ui/field-adornment";
 import dynamic from "next/dynamic";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -27,12 +28,16 @@ import {
   Type,
   UserRound,
   ListFilter,
+  Ruler,
+  Tag,
+  WandSparkles,
   type LucideIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton, SkeletonList } from "@/components/shared/skeleton";
 import { PreparationPageSkeleton } from "@/components/shared/page-loading-skeletons";
@@ -42,6 +47,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { TemplateSteps } from "@/features/templates/template-steps";
+import { useTemplateReadiness } from "@/features/templates/use-template-readiness";
+import { recipientColor } from "@/features/recipients/recipient-color";
+import { templatePreparationKey, templatePreparationService, type TemplatePreparation } from "@/features/templates/template-preparation-service";
 import { fileService } from "@/features/files/file-service";
 import { fieldService, type FieldInput, type FieldOperation } from "@/features/fields/field-service";
 import { coalesceFieldOperations, FieldSaveScheduler } from "@/features/fields/field-operation-queue";
@@ -78,7 +87,8 @@ const fieldTypes: DocumentFieldType[] = [
 
 const automaticTypes = new Set<DocumentFieldType>(["FULL_NAME", "EMAIL", "DATE_SIGNED"]);
 const prefillableTypes = new Set<DocumentFieldType>(["TEXT", "TEXTAREA", "DATE", "NUMBER", "CHECKBOX", "DROPDOWN"]);
-const recipientColors = ["#171717", "#404040", "#525252", "#737373", "#262626"];
+type EditorField = Omit<DocumentField, "envelopeId" | "documentId">;
+type EditorRecipient = Pick<EnvelopeDetail["recipients"][number], "id" | "name" | "role" | "colorIndex">;
 
 const systemFieldTypes = new Set<DocumentFieldType>(["DATE_SIGNED"]);
 const roundCoordinate = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 1_000_000) / 1_000_000;
@@ -101,19 +111,15 @@ const fieldIcons: Record<DocumentFieldType, LucideIcon> = {
 };
 
 function applyQueuedFieldOperations(
-  fields: DocumentField[],
+  fields: EditorField[],
   operations: FieldOperation[],
-  envelopeId: string,
-  documentId: string,
-): DocumentField[] {
+): EditorField[] {
   const now = new Date().toISOString();
-  return operations.reduce<DocumentField[]>((current, operation) => {
+  return operations.reduce<EditorField[]>((current, operation) => {
     if (operation.operation === "CREATE") {
       return [...current, {
         ...operation.field,
         id: operation.clientId,
-        envelopeId,
-        documentId,
         createdAt: now,
         updatedAt: now,
       }];
@@ -127,7 +133,7 @@ function applyQueuedFieldOperations(
   }, fields);
 }
 
-function fieldInput(field: DocumentField): FieldInput {
+function fieldInput(field: EditorField): FieldInput {
   const recipientEnteredValue = field.type === "FULL_NAME" || field.type === "EMAIL";
   return {
     recipientId: field.recipientId,
@@ -258,8 +264,8 @@ function FieldProperties({
   onDelete,
   onDuplicate,
 }: {
-  field: DocumentField;
-  recipients: EnvelopeDetail["recipients"];
+  field: EditorField;
+  recipients: EditorRecipient[];
   busy: boolean;
   onSave: (operation: FieldOperation) => void;
   onDelete: () => void;
@@ -342,33 +348,40 @@ function FieldProperties({
         </div>
       </div>
       <div className="space-y-4 p-5">
-      <label className="grid gap-2 text-sm font-medium">Assigned recipient
-        <select className="h-10 rounded-xl border bg-background px-3" value={recipientId} onChange={(event) => setRecipientId(event.target.value)} disabled={busy}>
-          {recipients.filter((recipient) => recipient.role !== "CC").map((recipient) => (
-            <option key={recipient.id} value={recipient.id}>{recipient.name} · {recipient.role}</option>
-          ))}
-        </select>
+      <label className="grid gap-2 text-sm font-medium">
+        <span>Assigned recipient<RequiredMark /></span>
+        <FieldAdornment icon={UserRound}>
+          <select required className="h-10 rounded-xl border bg-background px-3" value={recipientId} onChange={(event) => setRecipientId(event.target.value)} disabled={busy}>
+            {recipients.filter((recipient) => recipient.role !== "CC").map((recipient) => (
+              <option key={recipient.id} value={recipient.id}>{recipient.name} · {recipient.role}</option>
+            ))}
+          </select>
+        </FieldAdornment>
       </label>
       <label className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-sm font-medium">
-        <span>Required field</span>
+        <span><CheckSquare2 aria-hidden="true" className="me-2 inline-block size-4 align-text-bottom text-muted-foreground" />Required field</span>
         <input className="size-4 accent-primary" type="checkbox" checked={required} onChange={(event) => setRequired(event.target.checked)} disabled={busy} />
       </label>
       {canPrefill && (
         <div className="grid gap-2">
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={prefill} onChange={(event) => setPrefill(event.target.checked)} disabled={busy} /> Prefill value</label>
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={prefill} onChange={(event) => setPrefill(event.target.checked)} disabled={busy} />
+            <span><WandSparkles aria-hidden="true" className="me-2 inline-block size-4 align-text-bottom text-muted-foreground" />Prefill value</span>
+          </label>
           {prefill && (
-            <label className="grid gap-2 text-sm font-medium">Value
+            <label className="grid gap-2 text-sm font-medium"><span>Value<RequiredMark /></span>
               {field.type === "CHECKBOX" || field.type === "DROPDOWN" ? (
-                <select required value={prefilledValue} className="h-10 rounded-lg border bg-background px-3" disabled={busy}
-                  onChange={(event) => setPrefilledValue(event.target.value)}>
-                  <option value="">Choose a value</option>
-                  {field.type === "CHECKBOX" ? <><option value="true">Checked</option><option value="false">Unchecked</option></>
-                    : dropdownOptions.split(/\r?\n/).map((line, index) => {
-                      const [value, label] = line.split("|");
-                      return value.trim() && label?.trim() ? <option key={index} value={value.trim()}>{label.trim()}</option> : null;
-                    })}
-                </select>
-              ) : <Input required value={prefilledValue} disabled={busy} type={field.type === "NUMBER" ? "number" : field.type === "DATE" ? "date" : "text"}
+                <FieldAdornment icon={ListFilter}>
+                  <select required value={prefilledValue} className="h-10 rounded-lg border bg-background px-3" disabled={busy}
+                    onChange={(event) => setPrefilledValue(event.target.value)}>
+                    <option value="">Choose a value</option>
+                    {field.type === "CHECKBOX" ? <><option value="true">Checked</option><option value="false">Unchecked</option></>
+                      : dropdownOptions.split(/\r?\n/).map((line, index) => {
+                        const [value, label] = line.split("|");
+                        return value.trim() && label?.trim() ? <option key={index} value={value.trim()}>{label.trim()}</option> : null;
+                      })}
+                  </select>
+                </FieldAdornment>
+              ) : <Input icon={FieldIcon} required value={prefilledValue} disabled={busy} type={field.type === "NUMBER" ? "number" : field.type === "DATE" ? "date" : "text"}
                 step={field.type === "NUMBER" ? "any" : undefined} onChange={(event) => setPrefilledValue(event.target.value)} />}
             </label>
           )}
@@ -378,30 +391,32 @@ function FieldProperties({
         <summary className="cursor-pointer text-sm font-medium">Advanced settings</summary>
         <div className="mt-3 space-y-3">
       <label className="grid gap-2 text-sm font-medium">Label
-        <Input value={label} maxLength={200} onChange={(event) => setLabel(event.target.value)} disabled={busy} />
+        <Input icon={Tag} value={label} maxLength={200} onChange={(event) => setLabel(event.target.value)} disabled={busy} />
       </label>
       <label className="grid gap-2 text-sm font-medium">Placeholder
-        <Input value={placeholder} maxLength={200} onChange={(event) => setPlaceholder(event.target.value)} disabled={busy} />
+        <Input icon={Type} value={placeholder} maxLength={200} onChange={(event) => setPlaceholder(event.target.value)} disabled={busy} />
       </label>
       {field.type === "RADIO" && (
         <>
-          <label className="grid gap-2 text-sm font-medium">Radio group ID
-            <Input value={radioGroupId} maxLength={100} onChange={(event) => setRadioGroupId(event.target.value)} disabled={busy} />
+          <label className="grid gap-2 text-sm font-medium"><span>Radio group ID<RequiredMark /></span>
+            <Input icon={Hash} aria-required="true" value={radioGroupId} maxLength={100} onChange={(event) => setRadioGroupId(event.target.value)} disabled={busy} />
           </label>
-          <label className="grid gap-2 text-sm font-medium">Option value
-            <Input value={radioOptionValue} maxLength={100} onChange={(event) => setRadioOptionValue(event.target.value)} disabled={busy} />
+          <label className="grid gap-2 text-sm font-medium"><span>Option value<RequiredMark /></span>
+            <Input icon={CircleDot} aria-required="true" value={radioOptionValue} maxLength={100} onChange={(event) => setRadioOptionValue(event.target.value)} disabled={busy} />
           </label>
         </>
       )}
       {field.type === "DROPDOWN" && (
-        <label className="grid gap-2 text-sm font-medium">Options
-          <textarea
-            className="min-h-24 rounded-xl border bg-background px-3 py-2 text-sm"
-            value={dropdownOptions}
-            onChange={(event) => setDropdownOptions(event.target.value)}
-            disabled={busy}
-            aria-describedby="dropdown-option-help"
-          />
+        <label className="grid gap-2 text-sm font-medium"><span>Options<RequiredMark /></span>
+          <FieldAdornment icon={ListFilter} multiline>
+            <textarea aria-required="true"
+              className="min-h-24 rounded-xl border bg-background px-3 py-2 text-sm"
+              value={dropdownOptions}
+              onChange={(event) => setDropdownOptions(event.target.value)}
+              disabled={busy}
+              aria-describedby="dropdown-option-help"
+            />
+          </FieldAdornment>
           <span id="dropdown-option-help" className="text-xs font-normal text-muted-foreground">One option per line, formatted as value|label.</span>
         </label>
       )}
@@ -414,8 +429,8 @@ function FieldProperties({
           ["Height", height, setHeight],
         ].map(([name, value, setter]) => (
           <label key={name as string} className="grid gap-2 text-xs font-medium">
-            {name as string}
-            <Input
+            <span>{name as string}<RequiredMark /></span>
+            <Input icon={Ruler}
               type="number"
               step={name === "Page" ? 1 : 0.000001}
               min={name === "Page" ? 1 : name === "Width" || name === "Height" ? 0.000001 : 0}
@@ -449,13 +464,37 @@ function FieldProperties({
   );
 }
 
-export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { envelopeId: string; initialView?: "PREPARE" | "LIVE" }) {
+export function PreparationWorkspace(props:
+  | { envelopeId: string; initialView?: "PREPARE" | "LIVE"; fromTemplate?: boolean }
+  | { templateId: string }
+) {
+  const templateId = "templateId" in props ? props.templateId : "";
+  const envelopeId = "envelopeId" in props ? props.envelopeId : "";
+  const fromTemplate = "fromTemplate" in props && props.fromTemplate;
+  const initialView = "initialView" in props ? props.initialView ?? "PREPARE" : "PREPARE";
+  const backHref = templateId ? `/templates/${templateId}?step=placeholders` : `/envelopes/${envelopeId}`;
+  const reviewHref = templateId ? `/templates/${templateId}?step=review` : `/envelopes/${envelopeId}?send=1${fromTemplate ? "&fromTemplate=1" : ""}`;
   const router = useRouter();
   const queryClient = useQueryClient();
   const envelopeQuery = useEnvelopeDetail(envelopeId, true);
   const isOffline = useConnectivityStore((state) => !state.browserOnline || state.backendReachable === false);
   const envelope = envelopeQuery.data;
-  const documentInfo = envelope?.document ?? null;
+  const templateQuery = useQuery({
+    queryKey: templatePreparationKey(templateId),
+    queryFn: ({ signal }) => templatePreparationService.get(templateId, signal),
+    enabled: Boolean(templateId),
+  });
+  const template = templateId ? templateQuery.data : undefined;
+  const query = templateId ? templateQuery : envelopeQuery;
+  const title = template?.template.name ?? envelope?.title;
+  const structuralVersion = template?.template.structuralVersion ?? envelope?.structuralVersion;
+  const documentInfo = useMemo(() => template?.document
+    ? { ...template.document, fields: template.fields }
+    : envelope?.document ?? null, [template, envelope?.document]);
+  const recipients = useMemo<EditorRecipient[]>(() => template
+    ? template.recipients.map((recipient) => ({ ...recipient, name: recipient.roleName }))
+    : envelope?.recipients ?? [], [template, envelope?.recipients]);
+  const readOnly = template?.template.status === "ARCHIVED";
   const [pageNumber, setPageNumber] = useState(1);
   const [pageCount, setPageCount] = useState(documentInfo?.pageCount ?? 0);
   const [fieldType, setFieldType] = useState<DocumentFieldType>("SIGNATURE");
@@ -487,7 +526,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
     startY: number;
     width: number;
     height: number;
-    field: DocumentField;
+    field: EditorField;
     resize: boolean;
   } | null>(null);
 
@@ -565,16 +604,14 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
       ? applyQueuedFieldOperations(
         documentInfo.fields,
         queuedOperations,
-        envelopeId,
-        documentInfo.id,
       )
       : [],
-    [documentInfo, envelopeId, queuedOperations],
+    [documentInfo, queuedOperations],
   );
   const selectedField = fields.find((field) => field.id === selectedFieldId) ?? null;
   const activeRecipients = useMemo(
-    () => (envelope?.recipients ?? []).filter((recipient) => recipient.role !== "CC"),
-    [envelope?.recipients],
+    () => recipients.filter((recipient) => recipient.role !== "CC"),
+    [recipients],
   );
   const recipientId = activeRecipients.some(({ id }) => id === chosenRecipient)
     ? chosenRecipient : activeRecipients[0]?.id ?? "";
@@ -587,7 +624,9 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
     : sourcePdfQuery.error;
 
   const save = useMutation({
-    mutationFn: ({ operations, structuralVersion, key }: FieldBatch) => fieldService.save(envelopeId, structuralVersion, operations, key),
+    mutationFn: async ({ operations, structuralVersion, key }: FieldBatch) => templateId
+      ? { ...await templatePreparationService.saveFields(templateId, structuralVersion, operations, key), scope: "template" as const }
+      : { ...await fieldService.save(envelopeId, structuralVersion, operations, key), scope: "envelope" as const },
     retry: (failureCount, error) => error instanceof GraphQLRequestError && shouldRetrySave(
       failureCount,
       useConnectivityStore.getState().browserOnline,
@@ -599,6 +638,16 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
       inFlightBatch.current = null;
       expectedStructuralVersion.current = result.structuralVersion;
       setQueuedOperations(queuedOperationsRef.current);
+      if (result.scope === "template") {
+        queryClient.setQueryData<TemplatePreparation>(templatePreparationKey(templateId), (current) => {
+          if (!current || current.template.configurationVersion > result.configurationVersion) return current;
+          return {
+            ...current, fields: result.fields,
+            template: { ...current.template, configurationVersion: result.configurationVersion },
+          };
+        });
+        return;
+      }
       queryClient.setQueryData<EnvelopeDetail>(envelopeQueryKeys.detail(envelopeId), (current) => {
         if (!current?.document) return current;
         return {
@@ -611,11 +660,15 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
     onError: showErrorToast,
   });
 
+  const savedTemplateFields = !isOffline && !save.isPending && !save.isError && queuedOperations.length === 0;
+  const readiness = useTemplateReadiness(templateId, template?.template.configurationVersion,
+    Boolean(documentInfo) && savedTemplateFields);
+
   useEffect(() => {
-    if (envelope && queuedOperationsRef.current.length === 0 && !inFlightBatch.current && !save.isPending) {
-      expectedStructuralVersion.current = envelope.structuralVersion;
+    if (structuralVersion !== undefined && queuedOperationsRef.current.length === 0 && !inFlightBatch.current && !save.isPending) {
+      expectedStructuralVersion.current = structuralVersion;
     }
-  }, [envelope, save.isPending]);
+  }, [structuralVersion, save.isPending]);
 
   useEffect(() => {
     if (queuedOperations.length === 0 && !save.isPending && !save.isError) return;
@@ -630,14 +683,14 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
   const flushQueuedOperations = async (): Promise<void> => {
     saveScheduler.current?.cancel();
     if (savePromise.current) return savePromise.current;
-    if (!envelope || (!inFlightBatch.current && !queuedOperationsRef.current.length)) return;
+    if (structuralVersion === undefined || (!inFlightBatch.current && !queuedOperationsRef.current.length)) return;
 
     const request = (async () => {
       while (inFlightBatch.current || queuedOperationsRef.current.length) {
         if (!inFlightBatch.current) {
           inFlightBatch.current = {
             operations: queuedOperationsRef.current.slice(0, 100),
-            structuralVersion: expectedStructuralVersion.current ?? envelope.structuralVersion,
+            structuralVersion: expectedStructuralVersion.current ?? structuralVersion,
             key: crypto.randomUUID(),
           };
           queuedOperationsRef.current = queuedOperationsRef.current.slice(100);
@@ -654,7 +707,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
   };
 
   const queueFieldOperation = (operation: FieldOperation) => {
-    if (isOffline || save.isError) return;
+    if (readOnly || isOffline || save.isError) return;
     const next = coalesceFieldOperations(queuedOperationsRef.current, operation);
     queuedOperationsRef.current = next;
     setQueuedOperations([...(inFlightBatch.current?.operations ?? []), ...next]);
@@ -683,27 +736,30 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
     clientY: number,
     type = fieldType,
   ) => {
-    if (isOffline || save.isError || !recipientId) return;
+    if (readOnly || isOffline || save.isError || !recipientId) return;
     const bounds = element.getBoundingClientRect();
     const width = 0.24;
     const height = 0.055;
     const x = roundCoordinate(Math.min(1 - width, Math.max(0, (clientX - bounds.left) / bounds.width - width / 2)));
     const y = roundCoordinate(Math.min(1 - height, Math.max(0, (clientY - bounds.top) / bounds.height - height / 2)));
-    queueFieldOperation({
-      operation: "CREATE",
-      clientId: crypto.randomUUID(),
-      field: createFieldInput(type, recipientId, pageNumber, x, y),
-    });
+    const field = createFieldInput(type, recipientId, pageNumber, x, y);
+    queueFieldOperation({ operation: "CREATE", clientId: crypto.randomUUID(), field });
+    if (type === "RADIO") {
+      const secondY = y + 2 * height <= 1 ? y + height : y - height;
+      queueFieldOperation({ operation: "CREATE", clientId: crypto.randomUUID(), field: {
+        ...field, y: roundCoordinate(secondY), configuration: { optionValue: "option-2" },
+      } });
+    }
   };
 
   const saveField = (operation: FieldOperation) => queueFieldOperation(operation);
-  const deleteField = (field: DocumentField) => {
-    if (viewMode !== "PREPARE" || isOffline || save.isError) return;
+  const deleteField = (field: EditorField) => {
+    if (viewMode !== "PREPARE" || readOnly || isOffline || save.isError) return;
     queueFieldOperation({ operation: "DELETE", id: field.id });
     setSelectedFieldId(null);
     setPropertiesOpen(false);
   };
-  const handleDeleteKey = (event: React.KeyboardEvent, field: DocumentField) => {
+  const handleDeleteKey = (event: React.KeyboardEvent, field: EditorField) => {
     if (event.key !== "Delete" || event.repeat || event.nativeEvent.isComposing) return;
     if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable]")) return;
     event.preventDefault();
@@ -721,8 +777,8 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
     setPropertiesOpen(true);
   };
 
-  const beginDrag = (event: React.PointerEvent<HTMLButtonElement>, field: DocumentField, resize = false) => {
-    if (isOffline || save.isError || event.button !== 0) return;
+  const beginDrag = (event: React.PointerEvent<HTMLButtonElement>, field: EditorField, resize = false) => {
+    if (readOnly || isOffline || save.isError || event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
     const bounds = event.currentTarget.closest("[data-field-layer]")?.getBoundingClientRect();
@@ -778,14 +834,14 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
     });
   };
 
-  if (envelopeQuery.isLoading) {
+  if (query.isLoading) {
     return <PreparationPageSkeleton />;
   }
-  if (envelopeQuery.isError || !envelope) {
+  if (query.isError || !title) {
     return (
       <Card className="p-6">
-        <p role="alert" className="text-sm text-destructive">{getErrorMessage(envelopeQuery.error)}</p>
-        <Button className="mt-4" variant="outline" onClick={() => void envelopeQuery.refetch()}>Retry</Button>
+        <p role="alert" className="text-sm text-destructive">{getErrorMessage(query.error)}</p>
+        <Button className="mt-4" variant="outline" onClick={() => void query.refetch()}>Retry</Button>
       </Card>
     );
   }
@@ -796,7 +852,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
         icon={Plus}
         title="Add a source PDF first"
         description="Field preparation requires a verified source document."
-        action={<Button asChild variant="outline"><Link href={`/envelopes/${envelopeId}`}>Open envelope details</Link></Button>}
+        action={<Button asChild variant="outline"><Link href={backHref}>{templateId ? "Open template details" : "Open envelope details"}</Link></Button>}
       />
     );
   }
@@ -804,8 +860,8 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
   return (
     <>
       <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b bg-card/95 px-4 py-3 backdrop-blur sm:px-6">
-        <Link href={`/envelopes/${envelopeId}`} onClick={navigateToEnvelope} className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold" aria-label={`Back to ${envelope.title}`}>
-          <ArrowLeft size={18} /><span className="max-w-[65vw] truncate sm:max-w-[42vw]">{envelope.title}</span>
+        <Link href={backHref} onClick={navigateToEnvelope} className="inline-flex min-w-0 items-center gap-2 text-sm font-semibold" aria-label={`Back to ${title}`}>
+          <ArrowLeft size={18} /><span className="max-w-[65vw] truncate sm:max-w-[42vw]">{title}</span>
         </Link>
         <div className="flex flex-wrap items-center gap-2">
           <span role="status"><Badge tone={isOffline || save.isPending || queuedOperations.length || save.isError ? "muted" : "success"}>
@@ -816,14 +872,37 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
               {save.isError ? "Retry save" : "Save now"}
             </Button>
           )}
-          {envelope.status === "DRAFT" && (isOffline
+          {templateId && readiness.ready && (
+            <Button size="sm" asChild><Link href={reviewHref} onClick={navigateToEnvelope}><FileCheck2 size={15} /> Review and save</Link></Button>
+          )}
+          {envelope?.status === "DRAFT" && (isOffline
             ? <Button size="sm" disabled>Review &amp; send</Button>
-            : <Button size="sm" asChild><Link href={`/envelopes/${envelopeId}?send=1`} onClick={navigateToEnvelope}><Send size={15} /> Review &amp; send</Link></Button>
+            : <Button size="sm" asChild><Link href={reviewHref} onClick={navigateToEnvelope}><Send size={15} /> Review &amp; send</Link></Button>
           )}
         </div>
       </header>
 
-      {envelope.currentRevisionId && (
+      {(templateId || fromTemplate) && <div className="border-b bg-card px-4 py-3 sm:px-6">
+        <TemplateSteps step={templateId ? 4 : 2} conversion={!templateId} />
+      </div>}
+      {templateId && savedTemplateFields && readiness.isError && (
+        <div className="flex items-center gap-3 border-b px-4 py-2 text-sm sm:px-6">
+          <span role="alert">Could not check template readiness.</span>
+          <Button size="sm" variant="outline" onClick={() => void readiness.refetch()}>Retry validation</Button>
+        </div>
+      )}
+      {templateId && savedTemplateFields && !readiness.isError && !readiness.isFetching && Boolean(readiness.result?.errors.length) && (
+        <details className="border-b bg-muted/30 px-4 py-2 text-sm sm:px-6">
+          <summary className="cursor-pointer font-medium text-muted-foreground">Issues to resolve before review</summary>
+          <ul className="space-y-1 py-2 pl-4">
+            {readiness.result?.errors.map((issue, index) => {
+              const name = recipients.find(({ id }) => id === issue.recipientId)?.name;
+              return <li key={`${issue.code}-${index}`}>{name && `${name}: `}{issue.message}</li>;
+            })}
+          </ul>
+        </details>
+      )}
+      {envelope?.currentRevisionId && (
         <div className="flex flex-wrap items-center gap-2 border-b bg-card px-4 py-2">
           <Button
             size="sm"
@@ -888,7 +967,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
           icon={Plus}
           title="Add a signer or approver"
           description="The server only permits fields assigned to an active signer or approver."
-          action={<Button asChild variant="outline"><Link href={`/envelopes/${envelopeId}`}>Add recipients</Link></Button>}
+          action={<Button asChild variant="outline"><Link href={backHref}>Add recipients</Link></Button>}
         />
       ) : (
         <div className={`grid min-w-0 ${viewMode === "PREPARE" ? paletteCollapsed ? "md:grid-cols-[minmax(0,1fr)]" : "md:grid-cols-[218px_minmax(0,1fr)]" : "xl:grid-cols-[minmax(0,1fr)_320px]"}`}>
@@ -904,7 +983,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
               <p className="mt-1 text-xs leading-5 text-muted-foreground">Drag a field onto the document, or select it and click a spot.</p>
             </div>
             <label className="mb-4 grid gap-2 text-xs font-medium">
-              Assigned recipient
+              {templateId ? "Assigned placeholder" : "Assigned recipient"}
               <select
                 aria-label="Assign new field to"
                 className="h-10 min-w-0 rounded-xl border bg-background px-2 text-xs"
@@ -929,7 +1008,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
                   <button
                     key={type}
                     type="button"
-                    draggable={!isOffline && !save.isError}
+                    draggable={!readOnly && !isOffline && !save.isError}
                     onClick={() => { setFieldType(type); setMobilePaletteOpen(false); }}
                     onDragStart={(event) => {
                       setFieldType(type);
@@ -1035,8 +1114,8 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
                       const dragging = dragPosition?.id === field.id;
                       const x = dragging ? dragPosition.x : field.x;
                       const y = dragging ? dragPosition.y : field.y;
-                      const colorIndex = activeRecipients.findIndex(({ id }) => id === field.recipientId);
-                      const color = recipientColors[Math.max(0, colorIndex) % recipientColors.length];
+                      const owner = activeRecipients.find(({ id }) => id === field.recipientId);
+                      const color = recipientColor(owner ?? { id: field.recipientId }).hex;
                       return (
                         <div
                           key={field.id}
@@ -1046,7 +1125,7 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
                               : ""
                           } ${field.readOnly ? "border-dashed" : ""}`}
                           style={{
-                            color, borderColor: color, background: `color-mix(in srgb, ${color} 14%, white)`,
+                            color: "#171717", borderColor: color, background: `color-mix(in srgb, ${color} 18%, white)`,
                             left: `${x * 100}%`,
                             top: `${y * 100}%`,
                             width: `${(dragging ? dragPosition.width : field.width) * 100}%`,
@@ -1136,11 +1215,11 @@ export function PreparationWorkspace({ envelopeId, initialView = "PREPARE" }: { 
                   }}
                 >
                   {selectedField && (
-                    <FieldProperties key={`${selectedField.id}-${envelope.structuralVersion}`}
-                      field={selectedField} recipients={activeRecipients} busy={isOffline || save.isError}
+                    <FieldProperties key={`${selectedField.id}-${structuralVersion}`}
+                      field={selectedField} recipients={activeRecipients} busy={readOnly || isOffline || save.isError}
                       onSave={(operation) => { saveField(operation); setPropertiesOpen(false); }}
                       onDelete={() => deleteField(selectedField)}
-                      onDuplicate={selectedField.type === "RADIO" ? undefined : () => {
+                      onDuplicate={readOnly || selectedField.type === "RADIO" ? undefined : () => {
                         const field = fieldInput(selectedField);
                         const x = roundCoordinate(field.x + 0.03 + field.width <= 1 ? field.x + 0.03 : Math.max(0, field.x - 0.03));
                         const y = roundCoordinate(field.y + 0.03 + field.height <= 1 ? field.y + 0.03 : Math.max(0, field.y - 0.03));

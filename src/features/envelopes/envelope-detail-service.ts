@@ -11,7 +11,7 @@ const FIELD_FIELDS = `
 `;
 
 const RECIPIENT_FIELDS = `
-  id envelopeId name email phone company jobTitle role signingOrder status
+  id envelopeId name email phone company jobTitle role signingOrder colorIndex status
   viewedAt signedAt declinedAt createdAt updatedAt
 `;
 

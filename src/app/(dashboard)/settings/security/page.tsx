@@ -57,6 +57,7 @@ export default function SecuritySettings() {
           <PasswordField
             id="current-password"
             label="Current password"
+            required
             autoComplete="current-password"
             error={passwordForm.formState.errors.currentPassword?.message}
             {...passwordForm.register("currentPassword")}
@@ -65,6 +66,7 @@ export default function SecuritySettings() {
           <PasswordField
             id="new-password"
             label="New password"
+            required
             autoComplete="new-password"
             hint={NEW_PASSWORD_HINT}
             error={passwordForm.formState.errors.newPassword?.message}
@@ -73,6 +75,7 @@ export default function SecuritySettings() {
           <PasswordField
             id="confirm-new-password"
             label="Confirm new password"
+            required
             autoComplete="new-password"
             error={passwordForm.formState.errors.confirmPassword?.message}
             {...passwordForm.register("confirmPassword")}

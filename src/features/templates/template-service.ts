@@ -17,11 +17,12 @@ export const templateService = {
     after?: string;
     status?: "DRAFT" | "ACTIVE" | "ARCHIVED";
     search?: string;
+    sort?: "NEWEST" | "OLDEST";
   } = {}, signal?: AbortSignal): Promise<TemplateListResult> {
     const result = await graphqlRequest<{ myTemplates: TemplateListResult }>(
-      `query MyTemplates($first: Int, $after: String, $status: TemplateStatus, $search: String) {
-        myTemplates(first: $first, after: $after, status: $status, search: $search) {
-          items { ${TEMPLATE_FIELDS} }
+      `query MyTemplates($first: Int, $after: String, $status: TemplateStatus, $search: String, $sort: TemplateSort) {
+        myTemplates(first: $first, after: $after, status: $status, search: $search, sort: $sort) {
+          items { ${TEMPLATE_FIELDS} recipientCount }
           pageInfo { hasNextPage endCursor }
         }
       }`,
@@ -92,7 +93,7 @@ export const templateService = {
     return result.duplicateTemplate;
   },
 
-  async validate(id: string) {
+  async validate(id: string, signal?: AbortSignal) {
     const result = await graphqlRequest<{
       validateTemplate: {
         valid: boolean;
@@ -109,7 +110,7 @@ export const templateService = {
           warnings { code message recipientId fieldId }
         }
       }`,
-      { variables: { id }, operationName: "ValidateTemplate" },
+      { variables: { id }, signal, operationName: "ValidateTemplate" },
     );
     return result.validateTemplate;
   },
@@ -121,7 +122,7 @@ export const templateService = {
       title: string;
       subject?: string;
       message?: string | null;
-      recipientAssignments?: Array<{ templateRecipientId: string; name: string; email: string }>;
+      recipientAssignments?: Array<{ templateRecipientId: string; name: string; email: string; contactId?: string }>;
     },
     idempotencyKey: string,
   ) {

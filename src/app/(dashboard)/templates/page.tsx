@@ -1,17 +1,21 @@
 "use client";
 
+import { FieldAdornment } from "@/components/ui/field-adornment";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Archive, ChevronLeft, ChevronRight, Copy, FolderOpen, Pencil, Plus, Search, ShieldCheck, Trash2 } from "lucide-react";
-import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Archive, ChevronLeft, ChevronRight, Copy, FolderOpen, Pencil, Plus, Search, ShieldCheck, Trash2, FileText, Mail, AlignLeft, MessageSquareText, ListOrdered } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { NewTemplateDialog } from "@/features/templates/new-template-dialog";
+import { UseTemplateDialog } from "@/features/templates/use-template-dialog";
+import { Suspense, useEffect, useRef, useState, type MouseEvent } from "react";
 import { toast } from "sonner";
 
-import { Badge } from "@/components/ui/badge";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeading } from "@/components/shared/page-heading";
 import { Skeleton } from "@/components/shared/skeleton";
+import { TemplateLayoutPicker, TemplateResults, type TemplateAction, type TemplateLayout } from "@/features/templates/template-results";
 import { useTemplateList } from "@/features/templates/template-hooks";
 import { templateService } from "@/features/templates/template-service";
 import { showErrorToast } from "@/lib/toast-notifications";
@@ -40,17 +44,26 @@ function TemplatesFromUrl() {
 function TemplateList({ initialSearch, createOnOpen }: { initialSearch: string; createOnOpen: boolean }) {
   const [search, setSearch] = useState(initialSearch);
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch.trim());
+  const [layout, setLayout] = useState<TemplateLayout>("cards");
+  const [sort, setSort] = useState<"NEWEST" | "OLDEST">("NEWEST");
   const [status, setStatus] = useState<TemplateSummary["status"] | "">("");
   const [paging, setPaging] = useState<{ key: string; cursors: (string | undefined)[] }>({ key: "", cursors: [undefined] });
-  const filterKey = JSON.stringify([debouncedSearch, status]);
+  const filterKey = JSON.stringify([debouncedSearch, status, sort]);
   const cursors = paging.key === filterKey ? paging.cursors : [undefined];
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedSearch(search.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [search]);
-  const query = useTemplateList({ first: 12, after: cursors.at(-1), search: debouncedSearch || undefined, status: status || undefined });
+  const query = useTemplateList({ first: 12, after: cursors.at(-1), search: debouncedSearch || undefined, status: status || undefined, sort });
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const [mappingId, setMappingId] = useState<string | null>(null);
   const [open, setOpen] = useState(createOnOpen);
+  const createButton = useRef<HTMLButtonElement | null>(null);
+  const openCreate = (event: MouseEvent<HTMLButtonElement>) => {
+    createButton.current = event.currentTarget;
+    setOpen(true);
+  };
   const invalidateLists = () => Promise.all([
     queryClient.invalidateQueries({ queryKey: templateQueryKeys.all }),
     queryClient.invalidateQueries({ queryKey: ["envelopes", "overview"] }),
@@ -69,35 +82,6 @@ function TemplateList({ initialSearch, createOnOpen }: { initialSearch: string; 
     errors: Array<{ code: string; message: string; recipientId: string | null; fieldId: string | null }>;
     warnings: Array<{ code: string; message: string; recipientId: string | null; fieldId: string | null }>;
   } | null>(null);
-  const createKey = useRef<{ fingerprint: string; key: string } | null>(null);
-  const create = useMutation({
-    mutationFn: () => {
-      const input = {
-        name: name.trim(),
-        subject: subject.trim(),
-        description: description.trim() || null,
-        message: message.trim() || null,
-        signingMode,
-      };
-      const fingerprint = JSON.stringify(input);
-      if (createKey.current?.fingerprint !== fingerprint) {
-        createKey.current = { fingerprint, key: crypto.randomUUID() };
-      }
-      return templateService.create(input, createKey.current.key);
-    },
-    onSuccess: async () => {
-      createKey.current = null;
-      toast.success("Draft template created.");
-      setOpen(false);
-      setName("");
-      setSubject("");
-      setDescription("");
-      setMessage("");
-      setSigningMode("SEQUENTIAL");
-      await invalidateLists();
-    },
-    onError: showErrorToast,
-  });
   const update = useMutation({
     mutationFn: () => {
       if (!editing) throw new Error("Choose a template to edit.");
@@ -171,53 +155,69 @@ function TemplateList({ initialSearch, createOnOpen }: { initialSearch: string; 
     setSigningMode(template.signingMode);
   };
 
+  const actionsFor = (template: TemplateSummary): TemplateAction[] => [
+    ...(template.status === "ACTIVE" ? [{
+      label: "Use template", tone: "primary" as const, onSelect: () => setMappingId(template.id),
+    }] : []),
+    { label: "Open template", href: `/templates/${template.id}` },
+    { label: "Edit details", icon: Pencil, onSelect: () => editTemplate(template) },
+    { label: "Duplicate", icon: Copy, disabled: duplicate.isPending, onSelect: () => duplicate.mutate(template) },
+    { label: "Validate", icon: ShieldCheck, disabled: validate.isPending, onSelect: () => validate.mutate(template) },
+    template.status === "ACTIVE"
+      ? {
+        label: "Archive",
+        icon: Archive,
+        disabled: changeStatus.isPending,
+        onSelect: () => changeStatus.mutate({ template, status: "ARCHIVED" }),
+      }
+      : {
+        label: "Activate",
+        tone: "primary",
+        disabled: changeStatus.isPending || validation?.templateId !== template.id ||
+          validation.configurationVersion !== template.configurationVersion || !validation.valid,
+        onSelect: () => changeStatus.mutate({ template, status: "ACTIVE" }),
+      },
+    { label: "Delete template", icon: Trash2, tone: "destructive", onSelect: () => setDeleteTarget(template) },
+  ];
+
+  const validationFor = (template: TemplateSummary) => validation?.templateId === template.id && (
+    <div className="rounded-xl border p-3 text-xs">
+      <p className="font-semibold">{validation.valid ? "Validation passed" : "Validation issues"}</p>
+      {validation.errors.map((issue, index) => (
+        <p key={`error-${issue.code}-${index}`} className="mt-2 text-destructive">{issue.message}</p>
+      ))}
+      {validation.warnings.map((issue, index) => (
+        <p key={`warning-${issue.code}-${index}`} className="mt-2 text-warning">{issue.message}</p>
+      ))}
+    </div>
+  );
+
   return (
     <>
       <PageHeading
         title="Templates"
         description="Manage reusable agreements and their default invitations."
         action={
-          <Button onClick={() => setOpen((value) => !value)}>
+          <Button id="new-template-button" type="button" aria-haspopup="dialog" onClick={openCreate}>
             <Plus size={16} />
             New template
           </Button>
         }
       />
 
-      {open && (
-        <Card className="mb-6">
-          <CardHeader><CardTitle className="text-base">Create template</CardTitle></CardHeader>
-          <div className="grid gap-4 px-5 pb-5 md:grid-cols-2">
-            <label className="grid gap-2 text-sm">
-              Name
-              <Input value={name} maxLength={200} onChange={(event) => setName(event.target.value)} />
-            </label>
-            <label className="grid gap-2 text-sm">
-              Subject
-              <Input value={subject} maxLength={255} onChange={(event) => setSubject(event.target.value)} />
-            </label>
-            <label className="grid gap-2 text-sm md:col-span-2">Description
-              <Input value={description} maxLength={1000} onChange={(event) => setDescription(event.target.value)} />
-            </label>
-            <label className="grid gap-2 text-sm md:col-span-2">Default message
-              <textarea className="min-h-24 rounded-xl border bg-background px-3 py-2" value={message} maxLength={5000} onChange={(event) => setMessage(event.target.value)} />
-            </label>
-            <label className="grid gap-2 text-sm">Signing mode
-              <select className="h-10 rounded-xl border bg-background px-3" value={signingMode} onChange={(event) => setSigningMode(event.target.value as "SEQUENTIAL" | "PARALLEL")}>
-                <option value="SEQUENTIAL">Sequential</option>
-                <option value="PARALLEL">Parallel</option>
-              </select>
-            </label>
-            <div className="md:col-span-2">
-              <Button disabled={create.isPending || !name.trim() || !subject.trim()} onClick={() => create.mutate()}>
-                {create.isPending ? "Creating…" : "Create draft"}
-              </Button>
-            </div>
-          </div>
-        </Card>
-      )}
+      <NewTemplateDialog
+        open={open}
+        onOpenChange={setOpen}
+        restoreFocus={() => (createButton.current ?? document.getElementById("new-template-button"))?.focus()}
+        onCreated={(template) => {
+          setOpen(false);
+          toast.success("Draft template created.");
+          void invalidateLists();
+          router.push(`/templates/${template.id}?step=upload`);
+        }}
+      />
 
-      <section className="filter-panel mb-4 grid gap-3 sm:grid-cols-[minmax(12rem,22rem)_minmax(10rem,13rem)]" aria-label="Template filters">
+      <section className="filter-panel mb-4 grid gap-3 sm:grid-cols-[minmax(12rem,22rem)_minmax(10rem,13rem)_minmax(9rem,12rem)]" aria-label="Template filters">
         <label className="filter-field">
           <span>Template name</span>
           <span className="relative"><Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-3.5 text-muted-foreground" />
@@ -231,7 +231,16 @@ function TemplateList({ initialSearch, createOnOpen }: { initialSearch: string; 
             <SelectContent><SelectItem value="all">All statuses</SelectItem><SelectItem value="DRAFT">Draft</SelectItem><SelectItem value="ACTIVE">Active</SelectItem><SelectItem value="ARCHIVED">Archived</SelectItem></SelectContent>
           </Select>
         </div>
+        <label className="filter-field">
+          <span>Sort</span>
+          <select className="h-11 rounded-xl border bg-background px-3 text-sm" value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}>
+            <option value="NEWEST">Newest created</option><option value="OLDEST">Oldest created</option>
+          </select>
+        </label>
       </section>
+      <div className="mb-4 flex justify-end">
+        <TemplateLayoutPicker layout={layout} onChange={setLayout} />
+      </div>
       {query.isLoading && (
         <div className="grid gap-4 md:grid-cols-2">
           <Skeleton className="h-32 rounded-2xl" />
@@ -246,77 +255,15 @@ function TemplateList({ initialSearch, createOnOpen }: { initialSearch: string; 
           icon={FolderOpen}
           title={search || status ? "No templates found" : "No templates yet"}
           description={search || status ? "Try a different search or clear the filters." : "Create a reusable template for your next agreement."}
-          action={search || status ? <Button size="sm" variant="outline" onClick={() => { setSearch(""); setDebouncedSearch(""); setStatus(""); }}>Clear filters</Button> : <Button size="sm" onClick={() => setOpen(true)}>Create template</Button>}
+          action={search || status ? <Button size="sm" variant="outline" onClick={() => { setSearch(""); setDebouncedSearch(""); setStatus(""); }}>Clear filters</Button> : <Button size="sm" aria-haspopup="dialog" onClick={openCreate}>Create template</Button>}
         />
       )}
       {query.isSuccess && query.data.items.length > 0 && (
-        <div className="grid gap-3">
-          {query.data.items.map((template) => (
-            <Card key={template.id}>
-              <CardHeader className="px-4 py-3.5 sm:px-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 wrap-anywhere">
-                    <CardTitle className="text-base">{template.name}</CardTitle>
-                    <p className="mt-1 text-sm text-muted-foreground">{template.subject}</p>
-                  </div>
-                  <Badge tone={template.status === "ACTIVE" ? "success" : "muted"}>
-                    {template.status}
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Updated {new Date(template.updatedAt).toLocaleString()}
-                </p>
-              </CardHeader>
-              <div className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5 sm:px-5">
-                <Button size="sm" variant="outline" onClick={() => editTemplate(template)}>
-                  <Pencil size={14} /> Edit details
-                </Button>
-                <Button size="sm" variant="outline" disabled={duplicate.isPending} onClick={() => duplicate.mutate(template)}>
-                  <Copy size={14} /> Duplicate
-                </Button>
-                <Button size="sm" variant="outline" disabled={validate.isPending} onClick={() => validate.mutate(template)}>
-                  <ShieldCheck size={14} /> Validate
-                </Button>
-                {template.status === "ACTIVE" ? (
-                  <Button size="sm" variant="outline" disabled={changeStatus.isPending} onClick={() => changeStatus.mutate({ template, status: "ARCHIVED" })}>
-                    <Archive size={14} /> Archive
-                  </Button>
-                ) : (
-                  <Button
-                    size="sm"
-                    disabled={
-                      changeStatus.isPending ||
-                      validation?.templateId !== template.id ||
-                      validation.configurationVersion !== template.configurationVersion ||
-                      !validation.valid
-                    }
-                    onClick={() => changeStatus.mutate({ template, status: "ACTIVE" })}
-                  >
-                    Activate
-                  </Button>
-                )}
-                <Button size="icon" variant="ghost" aria-label={`Delete ${template.name}`} onClick={() => setDeleteTarget(template)}>
-                  <Trash2 size={15} className="text-destructive" />
-                </Button>
-              </div>
-              {validation?.templateId === template.id && (
-                <div className="mx-5 mb-5 rounded-xl border p-3 text-xs">
-                  <p className="font-semibold">{validation.valid ? "Validation passed" : "Validation issues"}</p>
-                  {validation.errors.map((issue, index) => (
-                    <p key={`error-${issue.code}-${index}`} className="mt-2 text-destructive">{issue.message}</p>
-                  ))}
-                  {validation.warnings.map((issue, index) => (
-                    <p key={`warning-${issue.code}-${index}`} className="mt-2 text-warning">{issue.message}</p>
-                  ))}
-                </div>
-              )}
-            </Card>
-          ))}
-        </div>
+        <TemplateResults layout={layout} templates={query.data.items} actionsFor={actionsFor} validationFor={validationFor} />
       )}
 
       {query.data && (cursors.length > 1 || query.data.pageInfo.hasNextPage) && (
-        <nav aria-label="Template pages" className="mt-4 flex items-center justify-end gap-2 text-sm">
+        <nav aria-label="Template pages" className="mt-4 flex items-center justify-center gap-2 text-sm sm:justify-end sm:pr-14">
           <Button size="icon" variant="outline" aria-label="Previous page" disabled={cursors.length === 1 || query.isFetching} onClick={() => setPaging({ key: filterKey, cursors: cursors.slice(0, -1) })}><ChevronLeft size={17} /></Button>
           <span aria-live="polite">Page {cursors.length}</span>
           <Button size="icon" variant="outline" aria-label="Next page" disabled={!query.data.pageInfo.hasNextPage || query.isFetching} onClick={() => {
@@ -325,6 +272,7 @@ function TemplateList({ initialSearch, createOnOpen }: { initialSearch: string; 
           }}><ChevronRight size={17} /></Button>
         </nav>
       )}
+      {mappingId && <UseTemplateDialog id={mappingId} onClose={() => setMappingId(null)} />}
       <Dialog open={Boolean(editing)} onOpenChange={(isOpen) => { if (!isOpen) setEditing(null); }}>
         <DialogContent>
           <DialogHeader>
@@ -332,23 +280,27 @@ function TemplateList({ initialSearch, createOnOpen }: { initialSearch: string; 
             <DialogDescription>Update the template’s name, invitation and signing order.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <label className="grid gap-2 text-sm font-medium">Name
-              <Input value={name} maxLength={200} onChange={(event) => setName(event.target.value)} />
+            <label className="grid gap-2 text-sm font-medium"><span>Name<RequiredMark /></span>
+              <Input icon={FileText} aria-required="true" value={name} maxLength={200} onChange={(event) => setName(event.target.value)} />
             </label>
-            <label className="grid gap-2 text-sm font-medium">Subject
-              <Input value={subject} maxLength={255} onChange={(event) => setSubject(event.target.value)} />
+            <label className="grid gap-2 text-sm font-medium"><span>Subject<RequiredMark /></span>
+              <Input icon={Mail} aria-required="true" value={subject} maxLength={255} onChange={(event) => setSubject(event.target.value)} />
             </label>
             <label className="grid gap-2 text-sm font-medium">Description
-              <Input value={description} maxLength={1000} onChange={(event) => setDescription(event.target.value)} />
+              <Input icon={AlignLeft} value={description} maxLength={1000} onChange={(event) => setDescription(event.target.value)} />
             </label>
             <label className="grid gap-2 text-sm font-medium">Default message
-              <textarea className="min-h-24 rounded-xl border bg-background px-3 py-2" value={message} maxLength={5000} onChange={(event) => setMessage(event.target.value)} />
+              <FieldAdornment icon={MessageSquareText} multiline>
+                <textarea className="min-h-24 rounded-xl border bg-background px-3 py-2" value={message} maxLength={5000} onChange={(event) => setMessage(event.target.value)} />
+              </FieldAdornment>
             </label>
             <label className="grid gap-2 text-sm font-medium">Signing mode
-              <select className="h-10 rounded-xl border bg-background px-3" value={signingMode} onChange={(event) => setSigningMode(event.target.value as "SEQUENTIAL" | "PARALLEL")}>
-                <option value="SEQUENTIAL">Sequential</option>
-                <option value="PARALLEL">Parallel</option>
-              </select>
+              <FieldAdornment icon={ListOrdered}>
+                <select className="h-10 rounded-xl border bg-background px-3" value={signingMode} onChange={(event) => setSigningMode(event.target.value as "SEQUENTIAL" | "PARALLEL")}>
+                  <option value="SEQUENTIAL">Sequential</option>
+                  <option value="PARALLEL">Parallel</option>
+                </select>
+              </FieldAdornment>
             </label>
           </div>
           <DialogFooter>

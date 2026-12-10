@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { assertMutationAllowed } from "@/stores/connectivity-store";
-import { Check, Eraser, ImagePlus, LoaderCircle, PenLine, Type, Undo2 } from "lucide-react";
+import { Check, Eraser, ImagePlus, LoaderCircle, PenLine, Type, Undo2, UserRound } from "lucide-react";
 import { GraphQLRequestError } from "@/lib/graphql-client";
 import {
   Dialog,
@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { Input } from "@/components/ui/input";
 import { signingService, type SignatureMethod } from "@/features/signing/signing-service";
 
@@ -273,8 +274,8 @@ export function SignatureAdoptionDialog({
         {tab === "typed" && (
           <div className="space-y-4">
             <label className="grid gap-2 text-sm font-medium">
-              {fieldType === "INITIALS" ? "Your initials" : "Your full name"}
-              <Input value={typedName} maxLength={200} disabled={unavailable || saving}
+              <span>{fieldType === "INITIALS" ? "Your initials" : "Your full name"}<RequiredMark /></span>
+              <Input icon={UserRound} aria-required="true" value={typedName} maxLength={200} disabled={unavailable || saving}
                 onChange={(event) => { setTypedName(event.target.value); setVerifiedCurrent(false); setError(null); }} />
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -351,11 +352,12 @@ export function SignatureAdoptionDialog({
             {uploadedPreview
               ? <Image src={uploadedPreview} width={240} height={90} alt="Signature image preview" unoptimized className="max-h-24 object-contain" />
               : <ImagePlus size={24} className="text-primary" />}
-            <span className="text-sm font-medium">{readingImage ? "Opening image…" : uploadedImage ? "Replace image" : "Drop an image or browse files"}</span>
+            <span className="text-sm font-medium">{readingImage ? "Opening image…" : uploadedImage ? "Replace image" : "Drop an image or browse files"}{!uploadedImage && <RequiredMark />}</span>
             <span className="text-xs text-muted-foreground">PNG, JPEG, or WebP · converted to PNG · up to 10 MiB</span>
             <input
               className="sr-only"
               type="file"
+              aria-required={!uploadedImage || undefined}
               accept="image/png,image/jpeg,image/webp"
               disabled={unavailable || saving || readingImage}
               onChange={(event) => {

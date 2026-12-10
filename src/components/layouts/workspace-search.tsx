@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { FieldAdornment } from "@/components/ui/field-adornment";
 import { Input } from "@/components/ui/input";
 
 const links = [
@@ -40,7 +41,9 @@ export function WorkspaceSearch() {
         router.push("/envelopes?search=" + encodeURIComponent(search.trim()));
         setOpen(false);
       }}>
-        <Input type="search" aria-label="Document title" placeholder="Document title" value={search} maxLength={100} onChange={(event) => setSearch(event.target.value)} className="min-w-[min(100%,140px)] flex-1" />
+        <FieldAdornment icon={Search} className="min-w-[min(100%,140px)] flex-1">
+          <Input type="search" aria-label="Document title" placeholder="Document title" value={search} maxLength={100} onChange={(event) => setSearch(event.target.value)} />
+        </FieldAdornment>
         <Button type="submit" disabled={!search.trim()}>Search</Button>
       </form>
       <ul className="grid gap-1 text-sm sm:grid-cols-2">{links.map(([label, href]) => <li key={href}><Link href={href} prefetch={false} onClick={() => setOpen(false)} className="block rounded-md px-3 py-2.5 hover:bg-accent">{label}</Link></li>)}</ul>

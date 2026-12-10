@@ -12,25 +12,31 @@ import {
   Plus,
   Trash2,
   UserRoundPlus,
-  X,
+  X, FileText,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
+import { WorkflowStepper } from "@/components/shared/workflow-stepper";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PdfUploadPicker } from "@/features/documents/pdf-upload-picker";
+import { VerifiedPdfCard } from "@/features/documents/verified-pdf-card";
 import { documentService } from "@/features/documents/document-service";
 import type { UploadedAsset } from "@/features/files/file-service";
 import { useEnvelopeDetail, envelopeQueryKeys } from "@/features/envelopes/envelope-hooks";
 import { envelopeService } from "@/features/envelopes/envelope-service";
+import { ContactPicker } from "@/features/contacts/contact-picker";
+import { contactName } from "@/features/contacts/contact-service";
+import { RecipientDot } from "@/features/recipients/recipient-color";
 import { recipientService } from "@/features/recipients/recipient-service";
-import { templateService } from "@/features/templates/template-service";
-import { useTemplateList } from "@/features/templates/template-hooks";
+import { TemplateRecipientMapping } from "@/features/templates/use-template-dialog";
+import { TemplatePicker } from "@/features/templates/template-picker";
 import { useCurrentUser } from "@/features/users/user-hooks";
 import { getErrorMessage } from "@/lib/graphql-client";
 import { showErrorToast } from "@/lib/toast-notifications";
-import type { RecipientRole } from "@/types/api";
+import type { RecipientRole, TemplateSummary } from "@/types/api";
 import { Badge } from "@/components/ui/badge";
 import { EnvelopeSetupPageSkeleton } from "@/components/shared/page-loading-skeletons";
 import { Button } from "@/components/ui/button";
@@ -53,38 +59,7 @@ const emailAddress = z.email();
 
 
 function Stepper({ activeIndex }: { activeIndex: number }) {
-  return (
-    <ol aria-label="Document setup progress" className="mb-8 flex items-start justify-center">
-      {setupSteps.map((step, index) => {
-        const complete = index < activeIndex;
-        const active = index === activeIndex;
-        return (
-          <li key={step.id} className="flex min-w-0 items-start">
-            <div className="flex min-w-0 flex-col items-center">
-              <span
-                aria-current={active ? "step" : undefined}
-                className={`grid size-7 place-items-center rounded-full text-xs font-semibold ${
-                  complete ? "bg-success/15 text-success" : active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
-                }`}
-              >
-                {complete ? <Check size={14} /> : index + 1}
-              </span>
-              <span className={`mt-2 hidden max-w-24 truncate text-center text-xs font-medium sm:block ${
-                active ? "text-primary" : "text-muted-foreground"
-              }`}>
-                {step.label}
-              </span>
-            </div>
-            {index < setupSteps.length - 1 && (
-              <span className={`mx-2 mt-3 w-8 border-t border-dashed sm:mx-4 sm:w-16 ${
-                complete ? "border-success" : "border-border"
-              }`} />
-            )}
-          </li>
-        );
-      })}
-    </ol>
-  );
+  return <WorkflowStepper labels={setupSteps.map(({ label }) => label)} activeIndex={activeIndex} label="Document setup progress" className="mb-8" />;
 }
 
 export function DocumentCreationWorkspace() {
@@ -92,14 +67,14 @@ export function DocumentCreationWorkspace() {
   const queryClient = useQueryClient();
   const [sourceMode, setSourceMode] = useState<SourceMode | null>(null);
   const [file, setFile] = useState<UploadedAsset | null>(null);
-  const [templateId, setTemplateId] = useState("");
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateSummary | null>(null);
+  const [mapping, setMapping] = useState(false);
+  const [mappingPending, setMappingPending] = useState(false);
   const [titles, setTitles] = useState<Record<SourceMode, string>>({ upload: "", template: "" });
   const [uploading, setUploading] = useState(false);
   const [draftId, setDraftId] = useState<string | null>(null);
   const offline = useConnectivityStore((state) => !state.browserOnline || state.backendReachable === false);
   const attempt = useRef<{ createKey: string; attachKey: string; envelopeId?: string } | null>(null);
-  const templatesQuery = useTemplateList({ first: 50, status: "ACTIVE" }, sourceMode === "template");
-  const selectedTemplate = templatesQuery.data?.items.find((item) => item.id === templateId);
   const title = sourceMode ? titles[sourceMode] : "";
   const setTitle = (value: string) => {
     if (sourceMode) setTitles((current) => ({ ...current, [sourceMode]: value }));
@@ -110,15 +85,6 @@ export function DocumentCreationWorkspace() {
       const documentTitle = title.trim();
       if (!documentTitle) throw new Error("Enter a document title.");
       const current = attempt.current ??= { createKey: crypto.randomUUID(), attachKey: crypto.randomUUID() };
-      if (sourceMode === "template" && selectedTemplate) {
-        const envelope = await templateService.createEnvelopeFromTemplate(selectedTemplate.id, {
-          expectedConfigurationVersion: selectedTemplate.configurationVersion,
-          title: documentTitle,
-          subject: selectedTemplate.subject,
-          message: selectedTemplate.message,
-        }, current.createKey);
-        return envelope.envelopeId;
-      }
       if (sourceMode !== "upload" || !file) throw new Error("Choose a source document.");
       if (!current.envelopeId) {
         const envelope = await envelopeService.create({
@@ -138,7 +104,8 @@ export function DocumentCreationWorkspace() {
     },
   });
 
-  const pending = uploading || create.isPending || create.isSuccess;
+  const pending = uploading || create.isPending || create.isSuccess || mappingPending;
+  const mappingTemplate = mapping ? selectedTemplate : null;
   const close = () => {
     if (!pending) router.replace(draftId ? `/envelopes/${draftId}/setup` : "/envelopes");
   };
@@ -156,16 +123,20 @@ export function DocumentCreationWorkspace() {
         onPointerDownOutside={(event) => event.preventDefault()}
         hideClose={pending}
       >
-        <Stepper activeIndex={0} />
+        <Stepper activeIndex={mappingTemplate ? 1 : 0} />
         <DialogHeader>
           <DialogTitle className="text-2xl tracking-tight">
-            {sourceMode === "upload" ? "Upload your document" : sourceMode === "template" ? "Use a saved template" : "Start a new document"}
+            {mappingTemplate ? "Assign template recipients" : sourceMode === "upload" ? "Upload your document" : sourceMode === "template" ? "Use a saved template" : "Start a new document"}
           </DialogTitle>
           <DialogDescription>
-            {sourceMode === "upload" ? "Choose a single PDF to prepare for signing." : sourceMode === "template" ? "Choose an active template to create a separate agreement." : "Upload a PDF or use a saved template."}
+            {mappingTemplate ? "Assign a person to each signer and approver. CC placeholders are optional." : sourceMode === "upload" ? "Choose a single PDF to prepare for signing." : sourceMode === "template" ? "Choose an active template to create a separate agreement." : "Upload a PDF or use a saved template."}
           </DialogDescription>
         </DialogHeader>
-        {sourceMode === null ? (
+        {mappingTemplate ? (
+          <TemplateRecipientMapping id={mappingTemplate.id} initialTitle={title} backLabel="Back"
+            onBack={() => setMapping(false)} setPending={setMappingPending}
+            onCreated={(envelopeId) => router.replace(`/envelopes/${envelopeId}/prepare?fromTemplate=1`)} />
+        ) : sourceMode === null ? (
           <div className="grid gap-3 sm:grid-cols-2">
             {([
               ["upload", FileUp, "Upload a PDF", "Start with a file from this device."],
@@ -179,36 +150,31 @@ export function DocumentCreationWorkspace() {
             ))}
           </div>
         ) : (
-          <form onSubmit={(event) => { event.preventDefault(); if (!pending && !offline) create.mutate(); }} className="space-y-4">
+          <form onSubmit={(event) => {
+            event.preventDefault();
+            if (pending || offline || !title.trim()) return;
+            if (sourceMode === "template") {
+              if (selectedTemplate) setMapping(true);
+            } else if (file) create.mutate();
+          }} className="min-w-0 space-y-4">
             {sourceMode === "upload" && (file ? (
-              <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-accent/40 p-4">
-                <FileUp size={20} className="text-primary" />
-                <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{file.originalFilename}</p><p className="text-xs text-muted-foreground">Verified PDF · {file.pageCount} pages</p></div>
-                {!draftId && <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => { setFile(null); attempt.current = null; create.reset(); }}>Change file</Button>}
-              </div>
-            ) : <PdfUploadPicker disabled={offline} onUploadingChange={setUploading} onUploaded={async (asset) => {
+              <VerifiedPdfCard name={file.originalFilename} pageCount={file.pageCount} disabled={pending}
+                onChange={draftId ? undefined : () => { setFile(null); attempt.current = null; create.reset(); }} />
+            ) : <PdfUploadPicker required disabled={offline} onUploadingChange={setUploading} onUploaded={async (asset) => {
               setFile(asset);
               setTitle(asset.originalFilename.replace(/\.pdf$/i, "").slice(0, 255));
             }} />)}
             {sourceMode === "template" && (
-              <label className="grid gap-2 text-sm font-medium">Template
-                <select required value={templateId} disabled={pending} className="h-11 rounded-lg border bg-background px-3"
-                  onChange={(event) => {
-                    setTemplateId(event.target.value);
-                    setTitle(templatesQuery.data?.items.find((item) => item.id === event.target.value)?.name ?? "");
-                    attempt.current = null;
-                    create.reset();
-                  }}>
-                  <option value="">{templatesQuery.isPending ? "Loading templates…" : "Select a template"}</option>
-                  {templatesQuery.data?.items.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-                </select>
-                {templatesQuery.isError && <Button type="button" size="sm" variant="outline" className="justify-self-start" onClick={() => void templatesQuery.refetch()}>Retry loading templates</Button>}
-                {templatesQuery.data?.items.length === 0 && <span className="text-xs text-muted-foreground">No active templates. <Link className="text-primary underline" href="/templates">Manage templates</Link></span>}
-              </label>
+              <TemplatePicker template={selectedTemplate} disabled={pending} onSelect={(template) => {
+                setSelectedTemplate(template);
+                setTitle(template.name);
+                attempt.current = null;
+                create.reset();
+              }} />
             )}
             {(file && sourceMode === "upload" || selectedTemplate && sourceMode === "template") && (
-              <label className="grid gap-2 text-sm font-medium">Document title
-                <Input value={title} maxLength={255} required disabled={pending || Boolean(draftId)} onChange={(event) => {
+              <label className="grid gap-2 text-sm font-medium"><span>Document title<RequiredMark /></span>
+                <Input icon={FileText} value={title} maxLength={255} required disabled={pending || Boolean(draftId)} onChange={(event) => {
                   setTitle(event.target.value);
                   attempt.current = null;
                   create.reset();
@@ -418,6 +384,7 @@ export function EnvelopeSetupWorkspace({ envelopeId }: { envelopeId: string }) {
           ) : (
             <div className="mt-5">
               <PdfUploadPicker
+                required
                 disabled={offline}
                 onUploaded={(asset, file) => attachDocument(asset, file.name)}
               />
@@ -438,7 +405,7 @@ export function EnvelopeSetupWorkspace({ envelopeId }: { envelopeId: string }) {
                 {recipients.map((recipient, index) => (
                   <div key={recipient.id} className="flex items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">{recipient.name}</p>
+                      <p className="flex items-center gap-2 text-sm font-semibold"><RecipientDot recipient={recipient} /><span className="truncate">{recipient.name}</span></p>
                       <p className="truncate text-sm text-muted-foreground">{recipient.email}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
@@ -505,24 +472,27 @@ export function EnvelopeSetupWorkspace({ envelopeId }: { envelopeId: string }) {
                   Your profile could not be loaded. You can still add a recipient manually.
                 </p>
               )}
+              <div className="mt-4"><ContactPicker name={name} email={email} disabled={recipientEditingDisabled}
+                onSelect={(contact) => { setName(contactName(contact)); setEmail(contact.email); recipientKey.current = null; }} /></div>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="grid gap-2 text-sm font-medium">
-                  Full name
-                  <Input value={name} maxLength={200} onChange={(event) => {
+                  <span>Full name<RequiredMark /></span>
+                  <Input aria-required="true" value={name} maxLength={200} onChange={(event) => {
                     setName(event.target.value);
                     recipientKey.current = null;
                   }} />
                 </label>
                 <label className="grid gap-2 text-sm font-medium">
-                  Email
-                  <Input type="email" autoComplete="email" value={email} maxLength={254} onChange={(event) => {
+                  <span>Email<RequiredMark /></span>
+                  <Input aria-required="true" type="email" autoComplete="email" value={email} maxLength={254} onChange={(event) => {
                     setEmail(event.target.value);
                     recipientKey.current = null;
                   }} />
                 </label>
                 <label className="grid gap-2 text-sm font-medium sm:col-span-2">
-                  Role
+                  <span>Role<RequiredMark /></span>
                   <select
+                    aria-required="true"
                     className="h-11 rounded-xl border bg-background px-3"
                     value={role}
                     onChange={(event) => {

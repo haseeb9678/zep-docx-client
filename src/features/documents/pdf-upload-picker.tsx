@@ -5,16 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import { LinearProgress } from "@/components/shared/progress-indicators";
 import { fileService, type UploadedAsset } from "@/features/files/file-service";
 import { getErrorMessage } from "@/lib/graphql-client";
+import { RequiredMark } from "@/components/shared/required-mark";
 import { Button } from "@/components/ui/button";
 
 export function PdfUploadPicker({
   onUploaded,
   onUploadingChange,
   disabled = false,
+  required = false,
 }: {
   onUploaded: (asset: UploadedAsset, file: File) => Promise<void>;
   onUploadingChange?: (uploading: boolean) => void;
   disabled?: boolean;
+  required?: boolean;
 }) {
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +80,7 @@ export function PdfUploadPicker({
         className="sr-only"
         disabled={disabled || progress !== null}
         aria-label="Choose a PDF file"
+        aria-required={required || undefined}
         onChange={(event) => void upload(event.target.files?.[0])}
       />
       {progress === null ? (
@@ -84,7 +88,7 @@ export function PdfUploadPicker({
           <span className="grid size-11 place-items-center rounded-xl bg-accent text-primary">
             <FileUp size={20} />
           </span>
-          <p className="mt-3 text-sm font-semibold">Drop a PDF here or browse</p>
+          <p className="mt-3 text-sm font-semibold">Drop a PDF here or browse{required && <RequiredMark />}</p>
           <p className="mt-1 text-xs text-muted-foreground">One PDF up to 50 MiB. Your workspace may have a lower upload limit.</p>
           <Button
             type="button"
